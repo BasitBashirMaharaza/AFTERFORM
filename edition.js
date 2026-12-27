@@ -54,7 +54,7 @@ function formatClock(date) {
 
 
  const reducedMotion=matchMedia('(prefers-reduced-motion:reduce)').matches;
- const brandPool=[...'AFTERFORM'],intensity=.68,speed=1,interactive=true,isDark=true;
+ const brandPool=[...'AFTERFORM'],intensity=.68,speed=.42,interactive=true,isDark=true;
  const pointerRef={current:{x:-1,y:-1,active:false}},canvas=footer.querySelector('canvas');
     const ctx = canvas.getContext("2d");
     if (!ctx) return;

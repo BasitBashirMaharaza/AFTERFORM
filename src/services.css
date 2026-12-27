@@ -162,3 +162,15 @@ html{scroll-behavior:auto}
 .studio-people>a{font-size:17px;letter-spacing:.015em}
 .studio-people>a>span:last-child{font-size:9px}
 }
+/* A rising foreground surface overtakes the pinned mountain shot. */
+@media(prefers-reduced-motion:no-preference){
+ #homepage #openingShot{height:170svh}
+ #homepage #home{position:sticky;top:0;transform-origin:50% 25%;transform:translateY(calc(var(--handoff,0) * -3svh)) scale(calc(1 - var(--handoff,0) * .055))}
+ #homepage #home:after{content:'';position:absolute;inset:0;pointer-events:none;background:#030507;opacity:calc(var(--handoff,0) * .58);z-index:2}
+ #homepage #home .identity{translate:0 calc(var(--handoff,0) * -14svh);opacity:calc(1 - var(--handoff,0) * .85)}
+ #homepage #studio{margin-top:-70svh;z-index:3;transform-origin:50% 0;transform:scale(calc(.975 + var(--handoff,0) * .025));border-radius:calc((1 - var(--handoff,0)) * 26px) calc((1 - var(--handoff,0)) * 26px) 0 0;box-shadow:0 -28px 70px #02030470;border-top:1px solid #ffffff20}
+}
+#signature .cad{max-width:none;width:100%;border-inline:0;height:clamp(230px,21vw,360px)}
+#signature .cad>img{width:min(88%,1300px);left:50%;translate:-50% -50%;top:34%}
+#signature .cad>div{inset-inline:clamp(16px,3vw,56px)}
+@media(max-width:640px){#signature .cad{height:210px}#signature .cad>img{width:94%}}

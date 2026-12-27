@@ -167,3 +167,21 @@ $('a.brand').addEventListener('click',e=>{
  location.reload()
 });
 function pendingFilm(title){show('<div class="brief"><div class="seal"><img src="symbol.svg" alt=""><img src="type.svg" alt="Afterform"></div><h2>'+title+'</h2><p>Film coming soon.</p></div>',title)}
+(function layerHandoff(){
+ const page=document.getElementById('homepage'),hero=document.getElementById('openingShot');
+ if(!page||!hero||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ let pending=false;
+ function paint(){
+   pending=false;if(page.hidden)return;
+   const h=document.documentElement.clientHeight;
+   const y=-hero.getBoundingClientRect().top;
+   const t=Math.max(0,Math.min(1,y/(h*.85)));
+   const progress=t*t*(3-2*t);
+   page.style.setProperty('--handoff',progress.toFixed(4));
+ }
+ function schedule(){if(!pending){pending=true;requestAnimationFrame(paint)}}
+ addEventListener('scroll',schedule,{passive:true});
+ addEventListener('resize',schedule);
+ new MutationObserver(schedule).observe(page,{attributes:true,attributeFilter:['hidden']});
+ paint();
+})();

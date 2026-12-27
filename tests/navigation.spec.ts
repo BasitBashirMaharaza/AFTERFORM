@@ -19,7 +19,7 @@ test('home goes straight to the frame grid; every discipline opens and returns',
   await expect(page.getByRole('link', { name: 'Explore Launch films', exact: true })).toBeVisible();
   await expect(page.locator('#homepage .sequence')).toHaveCount(0);
   const home = await page.locator('#openingShot').boundingBox();
-  expect(home?.height).toBe(900);
+  expect(home?.height).toBe(1530);
   await expect(page.locator('.dynamic-frame')).toHaveCount(9);
   for (const [tile, heading] of [['Launch films', 'Launch films'], ['Web design', 'Web design'], ['Development', 'Development'], ['Art direction', 'Art direction'], ['Interaction', 'Interaction'], ['Studio', 'The studio']]) {
     await page.getByRole('link', { name: `Explore ${tile}`, exact: true }).click();
