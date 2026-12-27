@@ -1,5 +1,6 @@
 (()=>{
  const root=document.querySelector('#openingShot'),stage=document.querySelector('.sequence');
+ const scenery=stage.querySelector('.scenery'),[lake,metal,stone]=scenery.children;
  const hero=document.querySelector('#home'),[A,B,C]=stage.querySelectorAll('article');
  const captions=[...stage.querySelectorAll('p')],title=stage.querySelector('h2');
  const copy=captions.map(el=>el.textContent);
@@ -42,9 +43,17 @@
    else frame=requestAnimationFrame(paint);
    const intro=clamp(p/.135),t=clamp((p-.135)/.865);
    const span=(a,b,v=t)=>clamp((v-a)/(b-a));
-   stage.style.visibility=p?'visible':'hidden';
+   stage.style.visibility=p?'visible':'hidden';stage.style.background='transparent';
    hero.inert=p>.07;
-   stage.style.backgroundColor='rgba(9,10,11,'+out(intro)+')';
+   scenery.style.opacity=io(span(0,.66,intro));
+   const arc=io(span(.24,.43)),gate=io(span(.51,.69));
+   lake.style.opacity=.72*(1-arc);
+   metal.style.opacity=.53*arc*(1-gate);
+   stone.style.opacity=.84*gate;
+   lake.style.transform='scale('+(1.15-.11*intro-.08*arc)+')';
+   metal.style.transform='translateY('+(4-8*arc)+'%) scale('+(1.11-.08*gate)+')';
+   stone.style.transform='scale('+(1.1-.1*gate+.2*span(.8,.96))+')';
+   hero.classList.toggle('covered',intro>=.66);
    const flood=io(span(.88,.992));
    const radius=mix(Math.max(w,1.5*h)*.029*(1+1.6*span(.8,.93)**2),Math.hypot(W,H)*.55,flood);
    studio.inert=t<.88;

@@ -73,8 +73,8 @@ $('#save').href=URL.createObjectURL(new Blob([vcard],{type:'text/vcard'}));
 (function welcome(){
  const curtain=$('#welcome'),space=$('#cipher');
  let played=false;
- try{played=sessionStorage.getItem('afterform-optic')==='1'}catch{}
- if((played&&performance.getEntriesByType("navigation")[0]?.type!=="reload")||reduce||location.hash||scrollY>20){curtain.remove();return}
+ try{played=sessionStorage.getItem('afterform-flicker')==='1'}catch{}
+ if((played&&!document.referrer.endsWith("/tools/")&&performance.getEntriesByType("navigation")[0]?.type!=="reload")||reduce||location.hash||scrollY>20){curtain.remove();return}
  document.body.classList.add('opening');
  const bounds=[0,13,25,38,50,63.1,76,89,103,117.4];
  const chars='01/#<+>7=×[]%';
@@ -90,14 +90,16 @@ $('#save').href=URL.createObjectURL(new Blob([vcard],{type:'text/vcard'}));
  montage.className='montage';lock.className='lockup';
  curtain.prepend(montage);curtain.append(lock);
  lock.innerHTML='<img src="symbol.svg" alt="">';lock.append(space);
- const strip=new Image();
- strip.alt='';strip.fetchPriority='high';strip.src='visions/optic.webp';
- montage.append(strip);
- const preload=[strip.decode().catch(()=>{}),lock.firstChild.decode().catch(()=>{})];
+ // Original snapcn Logo Flicker plates, in the supplied order.
+ const plates=Array.from({length:8},(_,i)=>{
+   const img=new Image();img.alt='';img.decoding='async';
+   img.src='visions/cut'+i+(i<2?'.webp':'.jpg');montage.append(img);return img
+ });
+ const preload=[...plates,lock.firstChild].map(img=>img.decode().catch(()=>{}));
  let shown=-1,start;
  function finish(){
  if(done)return;done=true;cancelAnimationFrame(frame);
- try{sessionStorage.setItem('afterform-optic','1')}catch{}
+ try{sessionStorage.setItem('afterform-flicker','1')}catch{}
  document.body.classList.remove('opening');document.removeEventListener('keydown',key);
  curtain.classList.add('lift');setTimeout(()=>curtain.remove(),730)
  }
@@ -105,15 +107,15 @@ $('#save').href=URL.createObjectURL(new Blob([vcard],{type:'text/vcard'}));
  document.addEventListener('keydown',key);
  curtain.onclick=finish;
  function tick(now){
- const t=now-start;
+ const t=Math.max(0,now-start);
  if(t>=3500)return finish();
  const fade=Math.min(1,Math.max(0,(t-2200)/600));
  montage.style.opacity=1-fade;lock.style.opacity=fade;
  // 30 fps, two frames per cut. The last nine cuts continue behind the lockup.
- const next=Math.floor(t*30/1000/2)*7%9;
- if(next!==shown&&fade<1){
-   shown=next;
-   strip.style.transform='translate('+(-(next%3+.5)*100/3)+'%,'+(-(Math.floor(next/3)+.5)*100/3)+'%)'
+ const next=Math.floor(t*30/1000/2)*7%plates.length;
+ if(next!==shown&&fade<1&&plates[next].naturalWidth){
+   plates[shown]?.classList.remove('exposed');
+   plates[next].classList.add('exposed');shown=next
  }
  if(Math.floor(t/58)!==last){
  last=Math.floor(t/58);
@@ -183,7 +185,14 @@ trigger.onpointerleave=trigger.onblur=stopPreview;
 trigger.onfocus=()=>{if(trigger.matches(':focus-visible'))peek()};
 document.addEventListener('visibilitychange',stopPreview);
 addEventListener('scroll',()=>{if(hoverLive&&scrollY>50)stopPreview()},{passive:true});
-$('a.brand').addEventListener('click',()=>{if(!$('h1 .decrypt'))setTimeout(decode,scrollY>50?430:0)});
+$('a.brand').addEventListener('click',e=>{
+ if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+ e.preventDefault();
+ history.scrollRestoration='manual';
+ history.replaceState(null,'',location.pathname+location.search);
+ scrollTo({top:0,behavior:'instant'});
+ location.reload()
+});
 const films=$('.collection'),screen=$('#screen'),index=$('#filmIndex'),filmRows=all('#filmIndex button');
 let selected=-1,near=false,filmTimer=0,movie=null;
 function halt(){clearTimeout(filmTimer);if(movie){movie.pause();movie.remove();movie=null}}
