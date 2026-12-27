@@ -1,1 +1,1 @@
-window.AFTERFORM_MEDIA = { enabled: false };
+window.AFTERFORM_MEDIA = { enabled: true };

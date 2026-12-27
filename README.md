@@ -1,19 +1,20 @@
 # Afterform
 
-Static studio website. Deploy the repository root with any static host. No build command or dependencies are required.
+Static studio website with a narrated launch film, muted hero preview, four portfolio films, interactive process chapters and a digital contact card.
 
-## Add videos later
+## Deploy
 
-Upload the following files to the site root.
+Deploy the repository root as a static site. There is no install or build step.
 
-- Afterform-Launch.mp4 for the full studio film
-- teaser.mp4 for the muted homepage hover film
-- film0.mp4 for Fitbit Air
-- film1.mp4 for Nothing Headphone
-- film2.mp4 for AirTag
-- film3.mp4 for Pharos
-- preview0.mp4 through preview3.mp4 for the matching muted previews
+## Media
 
-After the files are uploaded, change enabled to true in media.js and redeploy. Until then, poster images remain visible and playback shows a coming-soon message. No video files are included in this repository release.
+Playback is enabled in media.js. All included videos are H.264 MP4 with the metadata at the beginning for streaming.
 
-The contact address is a proposed address. Activate hello@afterform.studio before using it for enquiries.
+- Afterform-Launch.mp4 is the narrated full-screen film.
+- teaser.mp4 is the muted hero hover preview.
+- film0.mp4 through film3.mp4 are Fitbit Air, Nothing Headphone, AirTag and Pharos respectively.
+- preview0.mp4 through preview3.mp4 are their small muted previews.
+
+The films load on demand. The main page does not download the full film files on initial load. Hero previews stay muted. Clicking the circular play button starts the narrated film without player controls. Tap or press Escape to exit.
+
+The current proposed contact address is hello@afterform.studio.
