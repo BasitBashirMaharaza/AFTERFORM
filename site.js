@@ -65,6 +65,9 @@ $('#save').href=URL.createObjectURL(new Blob([vcard],{type:'text/vcard'}));
    const img=new Image();img.alt='';img.decoding='async';
    img.src='visions/cut'+i+(i<2?'.webp':'.jpg');montage.append(img);return img
  });
+ const ambient=document.createElement('span');ambient.className='montage-ambient';
+ montage.prepend(ambient);
+ const backdrops=plates.map(img=>{const copy=img.cloneNode();ambient.append(copy);return copy});
  const preload=[...plates,lock.firstChild].map(img=>img.decode().catch(()=>{}));
  let shown=-1,start;
  function finish(){
@@ -84,8 +87,8 @@ $('#save').href=URL.createObjectURL(new Blob([vcard],{type:'text/vcard'}));
  // Full plates stay in the viewport; the wordmark has a clear final hold.
  const next=Math.floor(t/110)*7%plates.length;
  if(next!==shown&&fade<1&&plates[next].naturalWidth){
-   plates[shown]?.classList.remove('exposed');
-   plates[next].classList.add('exposed');shown=next
+   plates[shown]?.classList.remove('exposed');backdrops[shown]?.classList.remove('exposed');
+   plates[next].classList.add('exposed');backdrops[next].classList.add('exposed');shown=next
  }
  if(Math.floor(t/58)!==last){
  last=Math.floor(t/58);

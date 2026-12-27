@@ -157,12 +157,13 @@ for (const width of [320, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
     await expect(page.locator('#welcome')).toBeVisible();
-    await expect(page.locator('#welcome .montage img').first()).toHaveCSS('object-fit', 'contain');
+    await expect(page.locator('#welcome .montage > img').first()).toHaveCSS('object-fit', 'contain');
     const box = await page.locator('#welcome .montage').boundingBox();
-    expect(box!.x).toBeGreaterThan(0);
-    expect(box!.width + box!.x).toBeLessThan(width);
-    expect(box!.y).toBeGreaterThan(0);
-    expect(box!.height + box!.y).toBeLessThan(900);
+    expect(box!.x).toBe(0);
+    expect(box!.width).toBe(width);
+    await expect(page.locator('#welcome .montage-ambient img').first()).toHaveCSS('object-fit', 'cover');
+    expect(box!.y).toBe(0);
+    expect(box!.height).toBe(900);
     await page.screenshot({ path: `../AFTERFORM-opening-${width}.png` });
     await page.keyboard.press('Enter');
     await expect(page.locator('body')).not.toHaveClass(/opening/);

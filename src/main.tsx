@@ -17,8 +17,8 @@ const frames: Frame[] = [
   { title: 'Web design', category: 'Digital', poster: 'visions/web-design-frame.webp', href: '#web-design' },
   { title: 'Development', category: 'Build', poster: 'visions/development-frame.webp', href: '#development' },
   { title: 'Motion', category: 'In movement', poster: 'visions/lake.webp', href: '#motion' },
-  { title: 'Art direction', category: 'Perspective', poster: 'visions/optic.webp', href: '#art-direction' },
-  { title: 'Interaction', category: 'Experience', poster: 'visions/titanium.webp', href: '#interaction' },
+  { title: 'Art direction', category: 'Perspective', poster: 'visions/research-space.jpg', href: '#art-direction' },
+  { title: 'Interaction', category: 'Experience', poster: 'visions/interaction-light.jpg', href: '#interaction' },
   { title: 'Studio', category: 'People', poster: 'ridge.jpg', href: '#about-studio' },
   { title: 'Tools', category: 'Playground', poster: 'visions/tools-frame.webp', href: 'tools/' },
   { title: 'Contact', category: 'Start a project', poster: 'Back.jpg', href: '#contact' },
@@ -65,15 +65,32 @@ function ProjectLink({ project }: { project: typeof websites[number] }) {
     <span className="project-visit">Visit website <Icon name="diagonal" /></span>
   </a>;
 }
+function FilmCard({film,index}:{film:typeof films[number];index:number}) {
+ const video=useRef<HTMLVideoElement>(null);
+ const [active,setActive]=useState(false),[playing,setPlaying]=useState(false);
+ useEffect(()=>{
+   const media=video.current;
+   if(!media)return;
+   let cancelled=false;
+   const stop=()=>{media.pause();setPlaying(false)};
+   const update=()=>{
+     if(!active||document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches){stop();return}
+     if(!media.hasAttribute('src'))media.src='preview'+film.id+'.mp4';
+     media.play().then(()=>{if(!cancelled)setPlaying(true)}).catch(stop)
+   };
+   update();document.addEventListener('visibilitychange',update);
+   return ()=>{cancelled=true;media.pause();document.removeEventListener('visibilitychange',update)}
+ },[active,film.id]);
+ return <button type="button" className="film-project" onPointerEnter={e=>{if(e.pointerType==='mouse')setActive(true)}} onPointerLeave={()=>setActive(false)} onFocus={()=>setActive(true)} onBlur={()=>setActive(false)} onClick={()=>{setActive(false);video.current?.pause();window.afterformPlayFilm(index)}} aria-label={'Play '+film.title}>
+ <span className="film-still"><img src={'post'+film.id+'.jpg'} alt="" loading="lazy"/><video ref={video} className={active&&playing?'preview-visible':''} muted loop playsInline preload="none" aria-hidden="true"/><span className="film-play" aria-hidden="true"><Icon name="play"/></span></span>
+ <span className="film-label"><span>{film.title}</span><small>{film.duration}</small></span></button>
+}
 function FilmPage() {
-  return <div className="film-projects">{films.map((film, i) => <button type="button" className="film-project" key={film.id} onClick={() => window.afterformPlayFilm(i)} aria-label={`Play ${film.title}`}>
-    <span className="film-still"><img src={`post${film.id}.jpg`} alt="" loading="lazy" /><span className="film-play" aria-hidden="true"><Icon name="play" /></span></span>
-    <span className="film-label"><span>{film.title}</span><small>{film.duration}</small></span>
-  </button>)}</div>;
+ return <div className="film-projects">{films.map((film,i)=><FilmCard key={film.id} film={film} index={i}/>)}</div>
 }
 function DevelopmentPage() {
   return <>
-    <div className="development-feature"><img src="project2.jpg" alt="Proxima marketplace website" /><div><span className="detail-kicker">From design to deployment</span><h2>Built for the way people browse.</h2><p>Fluid layouts. Keyboard access. Responsive media. We carry the design through to the details of the finished website.</p><a className="detail-text-link" href={websites[2].url} target="_blank" rel="noopener noreferrer">Explore Proxima <Icon name="diagonal" /></a></div></div>
+    <div className="development-feature"><img className="development-loop" src="visions/development-loop.svg" alt="Animated interface schematic showing a responsive layout and its connected components" /><div><span className="detail-kicker">From design to deployment</span><h2>Built for the way people browse.</h2><p>Fluid layouts. Keyboard access. Responsive media. We carry the design through to the details of the finished website.</p><a className="detail-text-link" href={websites[2].url} target="_blank" rel="noopener noreferrer">Explore Proxima <Icon name="diagonal" /></a></div></div>
     <div className="delivery-list"><h2>What we build</h2>{[
       ['Responsive interfaces', 'Layouts that adapt to a phone, a tablet and a wide screen.'],
       ['Interaction and motion', 'Transitions, feedback and media that serve the experience.'],
@@ -103,14 +120,14 @@ function MotionPage() {
 }
 function ArtPage() {
   return <div className="art-studies">{[
-    ['visions/optic.webp', 'Form', 'A study in the way a surface catches light.'],
-    ['visions/groove.webp', 'Material', 'Texture, rhythm and the details within an object.'],
-    ['visions/gate.webp', 'Space', 'Composition that gives an idea room to breathe.'],
+    ['visions/research-form.jpg', 'Form', 'A marble sculpture photographed in a museum.'],
+    ['visions/research-material.jpg', 'Material', 'A close view of the crystalline surface of galvanized steel.'],
+    ['visions/research-space.jpg', 'Space', 'Concrete architecture seen from below, framed against the sky.'],
   ].map(([image, title, alt]) => <figure key={title}><div className="art-label"><span>Visual study</span><h2>{title}</h2></div><img src={image} alt={alt} loading="lazy" /></figure>)}</div>;
 }
 function InteractionPage() {
   const [flipped, setFlipped] = useState(false);
-  return <div className="interaction-studies"><article><span className="detail-kicker">01 / A change of perspective</span><h2>Two sides. One identity.</h2><button className="interaction-card" aria-label="Flip studio card" aria-pressed={flipped} onClick={() => setFlipped(!flipped)}><span className={flipped ? 'turned' : ''}><img src="Front.jpg" alt="Afterform studio card, front" /><img src="Back.jpg" alt="Afterform studio card, back" /></span></button><button className="detail-text-link" onClick={() => setFlipped(!flipped)}>Flip the card <Icon name="refresh" /></button></article><article><span className="detail-kicker">02 / A place to experiment</span><h2>Marks in motion.</h2><img className="interaction-poster" src="visions/orbit.webp" alt="Circular form in a dark composition" /><a className="detail-text-link" href="tools/">Open the tools playground <Icon name="diagonal" /></a></article></div>;
+  return <div className="interaction-studies"><article><span className="detail-kicker">01 / A change of perspective</span><h2>Two sides. One identity.</h2><button className="interaction-card" aria-label="Flip studio card" aria-pressed={flipped} onClick={() => setFlipped(!flipped)}><span className={flipped ? 'turned' : ''}><img src="Front.jpg" alt="Afterform studio card, front" /><img src="Back.jpg" alt="Afterform studio card, back" /></span></button><button className="detail-text-link" onClick={() => setFlipped(!flipped)}>Flip the card <Icon name="refresh" /></button></article><article><span className="detail-kicker">02 / A place to experiment</span><h2>Marks in motion.</h2><img className="interaction-poster" src="visions/interaction-light.jpg" alt="Photographed light trails moving across a dark night scene" /><a className="detail-text-link" href="tools/">Open the tools playground <Icon name="diagonal" /></a></article></div>;
 }
 function StudioPage() {
   return <div className="studio-detail"><img src="ridge.jpg" alt="Mountain landscape behind the Afterform identity" /><div className="studio-people"><h2>Lead designers</h2><a href="https://portfolio-isharik.vercel.app/" target="_blank" rel="noopener noreferrer"><span>Sharik Hussain</span><span>Portfolio <Icon name="diagonal" /></span></a><a href="https://basitbashir.vercel.app/" target="_blank" rel="noopener noreferrer"><span>Basit Bashir</span><span>Portfolio <Icon name="diagonal" /></span></a></div></div>;

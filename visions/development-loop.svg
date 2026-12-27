@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 540">
+<style>
+text{font:10px monospace;letter-spacing:1.3px;fill:#8f969f}.wire{fill:none;stroke:#48505a;stroke-width:1}.signal{fill:none;stroke:#dce3ec;stroke-dasharray:32 260;animation:flow 5s linear infinite}.pulse{animation:pulse 4s ease-in-out infinite}.scan{animation:scan 7s ease-in-out infinite}
+@keyframes flow{to{stroke-dashoffset:-584}}@keyframes pulse{50%{opacity:.25}}@keyframes scan{50%{transform:translateY(240px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#fff" stroke-opacity=".035"/></pattern><linearGradient id="light"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<rect width="720" height="540" fill="#0a0c0f"/><rect width="720" height="540" fill="url(#grid)"/>
+<g class="wire"><path d="M30 30h22m-22 0v22m660-22h-22m22 0v22M30 510h22m-22 0v-22m660 22h-22m22 0v-22"/>
+<rect x="154" y="104" width="412" height="320" rx="5"/><path d="M154 130h412"/>
+<rect x="174" y="154" width="128" height="248"/><rect x="318" y="154" width="228" height="72"/><rect x="318" y="242" width="106" height="160"/><rect x="440" y="242" width="106" height="160"/>
+<path d="M174 178h128m-128 24h89m-89 14h70m-70 32h103m-103 14h77m-77 32h96m-96 14h64m-64 32h103m-103 14h77"/>
+<path d="M70 270h84M566 270h84M360 50v54M360 424v62"/></g>
+<path class="signal" d="M70 270h84v-166h206V50M650 270h-84v154H360v62"/>
+<g fill="#e2e7ed"><circle class="pulse" cx="70" cy="270" r="3"/><circle class="pulse" cx="650" cy="270" r="3"/><circle cx="168" cy="117" r="2"/><circle opacity=".5" cx="177" cy="117" r="2"/><circle opacity=".25" cx="186" cy="117" r="2"/></g>
+<path class="scan" d="M164 158H556" stroke="url(#light)" stroke-width="25"/>
+<text x="48" y="66">AF / INTERFACE ENGINEERING</text><text x="48" y="486">LAYOUT / MOTION / DELIVERY</text>
+</svg>

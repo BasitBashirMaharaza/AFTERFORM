@@ -202,3 +202,9 @@ header .pill,.actions .pill,.choices button,.filmIndex button,.base button,heade
 .fields a .ui-icon{width:11px;height:11px;margin-left:4px}
 #signature .control .ui-icon{width:10px;height:10px}
 @media(max-width:640px){#welcome .montage{inset:20px 16px}#welcome .lockup{padding:20px;gap:20px}#welcome .lockup #cipher{width:82vw}#signature .cad img{top:34%}}
+
+#welcome .montage{inset:0;width:100%;height:100%;border:0;background:#08090a}
+#welcome .montage>img{inset:0;width:100%;height:100%;object-fit:contain;background:none;z-index:1}
+#welcome .montage .montage-ambient{position:absolute;inset:-8%;overflow:hidden;opacity:.67}
+#welcome .montage .montage-ambient img{width:100%;height:100%;inset:0;object-fit:cover;filter:blur(34px) brightness(.6);transform:scale(1.08)}
+#welcome .montage:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#07080922,transparent 35%,transparent 65%,#07080922);z-index:2}
