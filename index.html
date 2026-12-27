@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="edition.css"><body>
 <button id="welcome" aria-label="Enter Afterform"><span id="cipher" aria-hidden="true"></span></button>
 <header><a href="#openingShot" class="brand" aria-label="Afterform home"><img src="symbol.svg" alt="">AFTERFORM</a>
-<nav><a href="#process">Process</a><a href="#studio">Studio</a><a href="tools/">Tools</a><a href="#contact">Contact</a></nav>
+<nav><a href="#studio">Studio</a><a href="tools/">Tools</a><a href="#contact">Contact</a></nav>
 <button class="pill" data-talk>Let's talk <span>↗</span></button><button id="menu" aria-expanded="false" aria-label="Menu">☰</button></header>
 <main>
 <div id="openingShot"><section id="home">
@@ -15,16 +15,22 @@
 <p>Web design, development &amp; launch films</p>
 </div>
 <div class="base"><a href="#studio"><b>↓</b> Explore work</a><button id="reel" aria-label="Play Afterform film"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30"/><path d="M26 21L44 32 26 43Z"/></svg></button></div>
-</section></div>
-<section id="process" aria-label="Our process"><div class="method"><div class="chapterTitle"><small>01 / Process</small><small>Afterform</small></div>
-<article><img loading="lazy" decoding="async" src="step0.jpg" width="1104" height="736" alt=""><h3>The storyboard.</h3><p>We start with one question. What should someone remember after ten seconds? That answer shapes the script and the first screen.</p></article>
-<article><img loading="lazy" decoding="async" src="step1.jpg" width="1104" height="736" alt=""><h3>The direction.</h3><p>We test the lighting and camera moves, then cut the strongest shots to the voice and the beat.</p></article>
-<article><img loading="lazy" decoding="async" src="step2.jpg" width="1104" height="736" alt=""><h3>The website.</h3><p>We carry the film’s typography and pacing into a responsive site, then test the path from first view to first click.</p></article>
-</div></section>
-<section id="studio" class="pad"><div class="line"><small>02 / Studio</small><small>Afterform</small></div>
+</section>
+<div class="sequence" aria-label="Afterimage">
+<article><div class="shot"><img src="visions/orbit.webp" alt="A silver ring above a lake"></div><h2>Afterimage</h2>
+<p>There’s a ring of light on the water.</p><p>Look closer. Its edge is moving.</p></article>
+<img class="insert" src="visions/groove.webp" alt="">
+<article><div class="shot"><img src="visions/arc.webp" alt="Light tracing ridges of machined metal"></div>
+<p>A thousand cuts in the metal.</p><p>One line of light runs through them all.</p></article>
+<article><div class="lens"><div class="moon"></div><img src="visions/gate.webp" alt="A moon rises behind a dark tower"><i></i></div>
+<p>Across the lake, a door opens.</p><p>For a moment, the light disappears.</p></article>
+<img class="insert" src="visions/stairs.webp" alt="">
+<div class="flood"></div><div class="outro"><small>AFTERFORM</small>The image stays.</div>
+</div></div>
+<section id="studio" class="pad"><div class="line"><small>01 / Studio</small><small>Afterform</small></div>
 
 <div id="services"></div><div class="leads"><small>Lead designers</small><a href="https://portfolio-isharik.vercel.app/" target="_blank" rel="noopener">Sharik Hussain</a><a href="https://basitbashir.vercel.app/" target="_blank" rel="noopener">Basit Bashir</a></div></section>
-<section id="contact" class="pad"><div class="line"><small>03 / Contact</small><a href="#openingShot">Back to top ↑</a></div>
+<section id="contact" class="pad"><div class="line"><small>02 / Contact</small><a href="#openingShot">Back to top ↑</a></div>
 <div class="pair"><div class="reach"><small>Direct enquiries</small><a class="address" href="mailto:hello@afterform.studio">hello@afterform.studio</a>
 <div class="actions"><button class="pill" data-talk>Let’s talk <span>↗</span></button><button id="copyMain">Copy email</button></div></div>
 <div class="cardArea"><button id="flip" aria-label="Flip Afterform card" aria-pressed="false"><span><img loading="lazy" decoding="async" src="Front.jpg" alt="Afterform"><img loading="lazy" decoding="async" src="Back.jpg" alt="Web design, development, launch films"></span></button>
@@ -32,6 +38,6 @@
 <footer id="signature"></footer><script src="edition.js"></script>
 <dialog id="popup"><button id="closeBtn" aria-label="Close">×</button><div id="content"></div></dialog>
 <dialog id="cinema" aria-label="Afterform film. Tap or press Escape to exit."><video id="feature" preload="none" playsinline disablepictureinpicture disableremoteplayback data-src="Afterform-Launch.mp4"></video></dialog>
-<script src="media.js"></script><script src="site.js"></script></body></html>
+<script src="media.js"></script><script src="site.js"></script><script src="sequence.js"></script></body></html>
 
 

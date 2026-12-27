@@ -1,7 +1,7 @@
 (()=>{
  const footer=document.getElementById('signature'),tools=document.querySelector('.matrix'),base=tools?'../':'';
  footer.innerHTML=`
- <div class="links"><div><a href="${base}#openingShot">Home</a><a href="${base}#process">Process</a><a href="${base}#studio">Studio</a><a href="${base}tools/">Tools</a><a href="${base}#contact">Contact</a></div>
+ <div class="links"><div><a href="${base}#openingShot">Home</a><a href="${base}#studio">Studio</a><a href="${base}tools/">Tools</a><a href="${base}#contact">Contact</a></div>
  <a href="mailto:hello@afterform.studio">hello@afterform.studio ↗</a></div>
  <div class="blueprint"><img src="${base}outline.svg" alt="Afterform"></div>
  <div class="legal"><span>© ${new Date().getFullYear()} Afterform</span><a href="#${tools?'toolkit':'openingShot'}">Back to top ↑</a></div>
