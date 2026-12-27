@@ -90,15 +90,6 @@ header nav a:active{transform:scale(.96)}
 .identity canvas.powder{top:-13px;bottom:auto;height:calc(100% + 15px);overflow:visible}
 .identity #flurry{bottom:auto}
 [data-theme=light] #home .identity canvas{filter:invert(1)}
-#home #teaser,#cinema{aspect-ratio:16/9;height:auto;margin:auto;inset:0;box-shadow:0 16px 65px #0005;outline:1px solid var(--linework)}
-#home #teaser{width:min(89vw,149.333svh);height:min(50.0625vw,84svh)}
-#cinema{width:min(94vw,163.556svh);height:min(52.875vw,92svh)}
-#cinema::backdrop{background:color-mix(in srgb,var(--surface) 48%,transparent);backdrop-filter:blur(7px)}
-body:has(#cinema[open]) #home .identity{opacity:0}
-@media(max-width:720px) and (orientation:portrait){
- #home #teaser{width:94vw;height:52.875vw}
- #cinema{width:96vw;height:54vw}
-}
 #home.watching #teaser{z-index:1}
 #home.watching .identity{visibility:hidden}
 #home.watching .base{z-index:2}

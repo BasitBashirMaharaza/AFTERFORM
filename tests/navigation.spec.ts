@@ -243,3 +243,20 @@ test('snow preference survives reload and both themes', async ({page}) => {
   await expect(page.locator('#flurry')).toBeVisible()
   await expect(toggle).toHaveAccessibleName('Hide snow')
 })
+
+test('reel preview and player fill the viewport', async ({page}) => {
+  await page.goto('/#openingShot')
+  await page.hover('#reel')
+  await expect(page.locator('#home')).toHaveClass(/watching/)
+  const viewport = page.viewportSize()!
+  await expect(page.locator('#teaser')).toHaveCSS('width', viewport.width+'px')
+  await expect(page.locator('#teaser')).toHaveCSS('height', viewport.height+'px')
+  // Press where the pointer is already hovering over the animated button.
+  await page.mouse.down()
+  await page.mouse.up()
+  await expect(page.locator('#cinema')).toHaveCSS('width', viewport.width+'px')
+  await expect(page.locator('#cinema')).toHaveCSS('height', viewport.height+'px')
+  await expect(page.locator('#feature')).toHaveJSProperty('controls', false)
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#cinema')).not.toBeVisible()
+})
