@@ -1,0 +1,66 @@
+.montage,.montage img,.lockup{position:absolute;inset:0;width:100%;height:100%}
+.montage{background:url(ridge.jpg) center/cover;filter:grayscale(1) brightness(.55)}
+.montage img{object-fit:cover;visibility:hidden}
+.lockup{display:grid;justify-items:center;align-content:center;gap:4vh;animation:settle .6s 2.2s cubic-bezier(.2,.6,.35,1) both}
+.lockup>img{width:clamp(64px,10vw,164px)}
+@keyframes settle{from{transform:scale(.92)}to{transform:scale(1)}}
+@media(prefers-reduced-motion:no-preference){
+ #openingShot{height:200svh;margin-bottom:-100svh}
+ #home{position:sticky;top:0}
+ #process{height:390svh;background:none}
+ #process .method{background:#08090a}
+ #process article{background:#070809;outline:solid #ccc;outline-offset:-2px}
+ #process article,#process article :is(img,p,h3){transition:none;transform:none}
+ #process article img{width:100%;height:100%;mask-image:none;transform-origin:57% 45%}
+ #process article:before{background:linear-gradient(90deg,#030405bd,transparent 85%),linear-gradient(transparent 40%,#050606db)}
+ #process article p{max-width:40ch}
+ #process article p span:first-child{border-right:1px solid #ddd}
+ .detail{position:absolute;left:7%;top:23%;width:23%;height:22%;background:url(step0.jpg) 80% 70%/240%;border:1px solid #ddd}
+ @media(max-width:700px){.detail{width:34%;height:16%;top:21%}#process article:before{background:linear-gradient(#0004,transparent 26%,#050606ed 80%)}}
+ @media(max-height:550px){.detail{display:none}#process article p{max-width:65ch}}
+}
+#signature{display:block;position:relative;overflow:hidden;padding:0 var(--edge);background:#070809}
+.links,.legal,.readout{display:flex;justify-content:space-between;align-items:center}
+.links{padding-block:46px;gap:24px;flex-wrap:wrap}
+.links div{display:flex;gap:clamp(14px,3vw,56px)}
+.links a,.return{font:12px Plex,monospace;text-transform:uppercase;color:#c8c9cd}
+.links a:hover,.return:hover{color:white;transform:translateY(-3px);text-decoration:underline;text-underline-offset:6px}
+.blueprint{position:relative;padding:1.4vw 0;background:repeating-linear-gradient(90deg,#fff1 0 1px,transparent 1px 11.11%);border-block:1px solid #ffffff28}
+.blueprint img{display:block;width:100%;opacity:.86}
+.legal,.readout{font:11px Plex,monospace;letter-spacing:.06em;text-transform:uppercase;color:#aaa;padding:24px 0}
+#signature canvas{display:block;position:static;width:calc(100% + 2 * var(--edge));height:clamp(112px,12vw,250px);margin-inline:calc(-1 * var(--edge));mask-image:linear-gradient(transparent,#000 65%)}
+#toolkit header{position:absolute}
+#toolkit main{display:grid;grid-template-rows:1fr auto;height:max(100svh,680px);padding:90px 3vw 0;background:radial-gradient(ellipse at center,#191b20 0,#0e0f11 45%,#060708 80%)}
+.matrix{display:grid;grid-template:repeat(8,1fr)/repeat(14,1fr);min-height:0}
+.core{width:100%;grid-area:4/5/6/11;text-align:center;place-self:center;z-index:1}
+.core small,.readout small{color:#ababaf;font:10px Plex,monospace;letter-spacing:.12em;text-transform:uppercase}
+.core h1{container-type:normal;white-space:nowrap;width:100%;font:400 clamp(35px,min(5.45vw,8vh),128px)/1 Space,sans-serif;letter-spacing:-.067em;margin:1vh auto 1.25vh}
+#filters{display:flex;gap:1.25vw;justify-content:center}
+#filters button{color:#b7b8ba;text-transform:uppercase;font:11px Plex,monospace;padding:6px 0;border-bottom:1px solid transparent}
+#filters button:is(:hover,[aria-pressed=true]){color:white;border-color:white}
+.matrix>button{display:grid;place-items:center;min-height:0;position:relative}
+.matrix svg{position:absolute;width:52%;height:56%;fill:currentColor;filter:grayscale(1);opacity:var(--alpha);transition:opacity .32s,scale .45s var(--ease)}
+.matrix>button:disabled svg{opacity:.045;scale:.65}
+.matrix>button:enabled:is(:hover,:focus-visible,.lit) svg{opacity:1;scale:1.34}
+.readout{margin-inline:1vw;color:white}
+.readout output{max-width:74%;text-align:center}
+@media(prefers-reduced-motion:no-preference){
+ .matrix>button{animation:arrive .66s calc(var(--i)*45ms) both var(--ease)}
+ @keyframes arrive{from{opacity:0;transform:translateY(16px) scale(.7)}}
+ .matrix>button:enabled svg{animation:breathe 4s ease-in-out calc(-.6s * var(--i)) infinite alternate}
+ @keyframes breathe{to{transform:translateY(5px)}}
+}
+@media(max-width:850px){
+ .matrix{grid-template:repeat(14,1fr)/repeat(8,1fr)}
+ .core small{font-size:9px} .core{grid-area:7/2/9/8}
+ .core h1{font-size:min(10vw,5vh,52px);margin:4px 0}
+ #filters{gap:min(2vw,16px)}
+ #filters button{font-size:clamp(8px,2.5vw,10px)}
+ .readout{padding-block:15px}
+ #toolkit main{padding-top:68px;height:max(100svh,740px)}
+ .return,.links a,.legal{font-size:10px}
+ .links{padding-block:28px}
+ .links div{justify-content:space-between;width:100%}
+ .matrix svg{height:50%;width:56%}
+}
+@media(min-width:701px) and (max-width:1000px){header:not(.open) nav{gap:16px}}

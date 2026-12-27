@@ -98,6 +98,16 @@ if(!reduce){
  space.append(glyph,slice);return {glyph,slice}
  });
  let frame,last=-1,done=false;
+ const montage=document.createElement('span'),lock=document.createElement('span');
+ montage.className='montage';lock.className='lockup';
+ curtain.prepend(montage);curtain.append(lock);
+ lock.innerHTML='<img src="symbol.svg" alt="">';lock.append(space);
+ const ready=[];
+ for(const src of ['ridge','step0','step1','step2','post0','post1','post2','post3']){
+   const im=new Image();im.alt='';im.src=src+'.jpg';montage.append(im);
+   im.decode().then(()=>ready.push(im)).catch(()=>{});
+ }
+ let shown;
  const start=performance.now();
  function finish(){
  if(done)return;done=true;cancelAnimationFrame(frame);
@@ -110,11 +120,17 @@ if(!reduce){
  curtain.onclick=finish;
  function tick(now){
  const t=now-start;
- if(t>=1630)return finish();
+ if(t>=3500)return finish();
+ const fade=Math.min(1,Math.max(0,(t-2200)/600));
+ montage.style.opacity=1-fade;lock.style.opacity=fade;
+ if(ready.length&&fade<1){
+   const next=ready[Math.floor(t*15/1000)*(ready.length===7?5:7)%ready.length];
+   if(next!==shown){if(shown)shown.hidden=true;next.hidden=false;next.style.visibility='visible';shown=next}
+ }
  if(Math.floor(t/58)!==last){
  last=Math.floor(t/58);
  slots.forEach(({glyph,slice},i)=>{
- if(t>=375+i*104){glyph.style.opacity=0;slice.style.opacity=1}
+ if(t>=2370+i*83){glyph.style.opacity=0;slice.style.opacity=1}
  else glyph.textContent=chars[(last*5+i*7)%chars.length];
  })
  }
@@ -181,27 +197,70 @@ rail.className='rail';story.append(rail);
 scenes.forEach((el,i)=>{
  const btn=document.createElement('button');
  btn.innerHTML='<span><i></i></span><small>0'+(i+1)+'</small> '+['Storyboard','Direction','Development'][i];
- btn.onclick=()=>{const y=processRoot.offsetTop+(processRoot.offsetHeight-story.offsetHeight)*(i+.5)/3;window.scrollTo({top:y,behavior:reduce?'instant':'smooth'})};
+ btn.onclick=()=>{const y=processRoot.offsetTop+(processRoot.offsetHeight-story.offsetHeight)*[.18,.49,.78][i];window.scrollTo({top:y,behavior:reduce?'instant':'smooth'})};
  rail.append(btn);
 });
-let activeScene=-1,queued=false;
-function readScroll(){if(reduce)return;
- queued=false;
- const box=processRoot.getBoundingClientRect();
- if(box.top>innerHeight||box.bottom<0)return;
- const fraction=Math.min(.99999,Math.max(0,-box.top/(box.height-story.offsetHeight))),idx=Math.floor(fraction*3);
- if(activeScene!==idx){
- activeScene=idx;
- scenes.forEach((el,i)=>{
- const selected=i===idx;
- el.classList.toggle('live',selected);el.setAttribute('aria-hidden',!selected);
- rail.children[i].setAttribute('aria-pressed',selected)
- })
+if(!reduce){
+ const clamp=x=>Math.max(0,Math.min(1,x));
+ let queued=false;
+ const captions=scenes.map(el=>{
+   const p=el.querySelector('p'),text=p.textContent;
+   p.setAttribute('aria-label',text);
+   p.innerHTML='<span aria-hidden="true"></span><span aria-hidden="true" style="visibility:hidden"></span>';
+   return {p,text,chars:-1};
+ });
+ const detail=document.createElement('div');
+ detail.className='detail';detail.setAttribute('aria-hidden','true');
+ story.append(detail);
+ const railBars=all('.rail i');
+ const pics=scenes.map(el=>el.querySelector('img'));
+ pics.forEach(pic=>pic.loading='eager');
+ function readScroll(){
+   queued=false;
+   const box=processRoot.getBoundingClientRect(),h=story.offsetHeight;
+   const t=clamp(-box.top/(box.height-h)),entry=clamp(1-box.top/h);
+   const span=(a,b)=>clamp((t-a)/(b-a));
+   const ease=x=>x*x*(3-2*x);
+   const beat=(a,b)=>ease(span(a,b));
+   const idx=t<.34?0:t<.62?1:2;
+   const opening=Math.max(0,box.top);
+   story.style.transform=opening?'translateY(-'+opening+'px)':'none';
+   story.style.clipPath=entry<1?'inset(0 0 '+100*(1-ease(entry))+'% 0)':'none';
+   hero.inert=entry>.75;
+   hero.style.opacity=1-ease(clamp((entry-.13)/.72));
+   story.style.visibility=entry===0?'hidden':'visible';
+   rail.inert=entry<.7;
+   if(!entry||box.bottom<=0)return;
+   const end=beat(.85,1);
+   const hand=beat(.015,.09)*(1-beat(.21,.28));
+   detail.style.transform='translateX('+((hand-1)*150)+'%) rotate('+(-9+6*hand)+'deg)';
+   detail.style.opacity=hand;
+   scenes.forEach((el,i)=>{
+     const a=[0,.12,.46][i],grow=i?beat(a+.14,a+.26):1;
+     const enter=i?beat(a,a+.095):1;
+     const leave=i===2?0:beat(i?.56:.26,i?.70:.39);
+     const dir=i===2?-1:1;
+     const selected=i===idx;
+     el.setAttribute('aria-hidden',!selected);
+     el.style.opacity=enter*(1-leave)*(1-end);
+     el.style.transform='translate3d('+dir*((1-grow)*(35+40*(1-enter))-23*leave)+'%, '+(-13*(1-grow)-5*leave)+'%,0) rotate('+(dir*((1-grow)*5-12*leave))+'deg) scale('+((.255+.745*grow)*(1-.18*leave))+')';
+     el.style.outlineWidth=3*(1-grow)+'px';
+     pics[i].style.transform='scale('+(i===0?1+.42*(1-beat(0,.16)):i===1?1.12-.12*beat(.38,.57):1+1.7*beat(.81,1))+')';
+     const show=i?beat(a+.20,a+.26):ease(entry);
+     const title=el.querySelector('h3');
+     title.style.opacity=show*(1-beat(.81,.91));title.style.transform='translateY('+(1-show)*30+'px)';
+     const c=captions[i],n=Math.round(c.text.length*(i?span([0,.36,.68][i],[.1,.45,.77][i]):clamp((entry-.66)*3)));
+     c.p.style.opacity=show*(1-beat(.81,.91));
+     if(n!==c.chars){c.p.firstChild.textContent=c.text.slice(0,n);c.p.lastChild.textContent=c.text.slice(n);c.chars=n}
+     rail.children[i].setAttribute('aria-pressed',selected);
+     railBars[i].style.transform='scaleX('+span([0,.34,.62][i],[.34,.62,1][i])+')';
+   });
+   story.querySelector('.chapterTitle').style.opacity=1-end;
  }
- for(let i=0;i<3;i++)rail.children[i].querySelector('i').style.transform='scaleX('+Math.min(1,Math.max(0,fraction*3-i))+')';
+ function requestRead(){if(!queued){queued=true;requestAnimationFrame(readScroll)}}
+ addEventListener('scroll',requestRead,{passive:true});addEventListener('resize',requestRead);readScroll();
 }
-function requestRead(){if(!queued){queued=true;requestAnimationFrame(readScroll)}}
-addEventListener('scroll',requestRead,{passive:true});addEventListener('resize',requestRead);readScroll();
+
 const films=$('.collection'),screen=$('#screen'),index=$('#filmIndex'),filmRows=all('#filmIndex button');
 let selected=-1,near=false,filmTimer=0,movie=null;
 function halt(){clearTimeout(filmTimer);if(movie){movie.pause();movie.remove();movie=null}}
