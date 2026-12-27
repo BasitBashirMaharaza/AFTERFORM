@@ -3,6 +3,7 @@
 // Adapted from Dynamic Frame Layout by @oeneco, supplied in the project brief.
 import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import { Icon } from './icon';
 
 export interface Frame {
   id: number;
@@ -26,6 +27,25 @@ interface DynamicFrameLayoutProps {
   showFrames?: boolean;
   hoverSize?: number;
   gapSize?: number;
+}
+
+function DecodeLabel({ active }: { active: boolean }) {
+  const word = 'EXPLORE';
+  const [text, setText] = useState(word);
+  const reduce = useReducedMotion();
+  useEffect(() => {
+    if (!active || reduce) { setText(word); return; }
+    const symbols = '01/#<>_+[]';
+    let tick = 0;
+    const timer = window.setInterval(() => {
+      const settled = Math.floor(tick / 2);
+      setText(Array.from(word, (letter, index) => index < settled ? letter : symbols[(tick * 3 + index * 7) % symbols.length]).join(''));
+      tick++;
+      if (settled >= word.length) window.clearInterval(timer);
+    }, 36);
+    return () => window.clearInterval(timer);
+  }, [active, reduce]);
+  return <span className="explore-word" data-decoding={text !== word}>{Array.from(text, (letter, index) => <span key={index}>{letter}</span>)}</span>;
 }
 
 function FrameComponent({ frame, active, showFrames }: { frame: Frame; active: boolean; showFrames: boolean }) {
@@ -52,8 +72,9 @@ function FrameComponent({ frame, active, showFrames }: { frame: Frame; active: b
       {frame.video && <video ref={videoRef} className={active && playing ? 'is-playing' : ''} muted loop playsInline preload="none" aria-hidden="true" />}
     </div>
     {showFrames && <span className="frame-corners" aria-hidden="true" />}
-    <span className="frame-top"><span>{String(frame.id).padStart(2, '0')} / {frame.category}</span><span className="frame-arrow" aria-hidden="true">↗</span></span>
+    <span className="frame-top"><span>{String(frame.id).padStart(2, '0')} / {frame.category}</span><span className="frame-arrow" aria-hidden="true"><Icon name="diagonal" /></span></span>
     <span className="frame-title">{frame.title}</span>
+    <span className="frame-explore" aria-hidden="true"><DecodeLabel active={active} /><Icon name="diagonal" /></span>
   </>;
 }
 

@@ -3,11 +3,11 @@
  footer.innerHTML=`<div class="hatch"></div>
 <div class="fields">
 <div><h2>Navigation</h2><a href="${base}#openingShot">Home</a><a href="${base}#studio">Studio</a><a href="${base}tools/">Tools</a><a href="${base}#contact">Contact</a></div>
-<div><h2>Connect</h2><a href="mailto:hello@afterform.studio">Email us ↗</a><a href="https://portfolio-isharik.vercel.app/" target="_blank" rel="noopener">Sharik Hussain ↗</a><a href="https://basitbashir.vercel.app/" target="_blank" rel="noopener">Basit Bashir ↗</a></div>
+<div><h2>Connect</h2><a href="mailto:hello@afterform.studio">Email us <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="${base}icons.svg#diagonal"/></svg></a><a href="https://portfolio-isharik.vercel.app/" target="_blank" rel="noopener">Sharik Hussain <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="${base}icons.svg#diagonal"/></svg></a><a href="https://basitbashir.vercel.app/" target="_blank" rel="noopener">Basit Bashir <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="${base}icons.svg#diagonal"/></svg></a></div>
 <div><h2>System</h2><small>Appearance</small>Monochrome<small>Motion</small><span id="motionState"></span></div>
-<div><h2>Resources</h2><a href="${base}card/">Studio card ↗</a><a href="${base}Afterform-Launch.mp4">Launch film ↗</a><a href="${base}tools/credits.txt">Credits ↗</a></div>
+<div><h2>Resources</h2><a href="${base}card/">Studio card <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="${base}icons.svg#diagonal"/></svg></a><a href="${base}Afterform-Launch.mp4">Launch film <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="${base}icons.svg#diagonal"/></svg></a><a href="${base}tools/credits.txt">Credits <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="${base}icons.svg#diagonal"/></svg></a></div>
 </div>
-<div class="control"><span>Web design, development &amp; launch films</span><div>© ${new Date().getFullYear()} Afterform &nbsp;/&nbsp; <time aria-label="Local time"></time> <button id="fireToggle" type="button">Pause</button> <a href="#${tools?'toolkit':'openingShot'}" aria-label="Back to top">Top ↑</a></div></div>
+<div class="control"><span>Web design, development &amp; launch films</span><div>© ${new Date().getFullYear()} Afterform &nbsp;/&nbsp; <time aria-label="Local time"></time> <button id="fireToggle" type="button">Pause</button> <a href="#${tools?'toolkit':'openingShot'}" aria-label="Back to top">Top <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="${base}icons.svg#up"/></svg></a></div></div>
 <div class="cad"><div><span>+ 00.FTR</span><span id="fireState"></span></div><img src="${base}outline.svg" alt="Afterform"><canvas aria-hidden="true"></canvas></div>
 `;
  if(tools){

@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { createPortal } from 'react-dom';
 import { DynamicFrameLayout, type Frame } from '@/components/ui/dynamic-frame-layout';
 import './services.css';
+import { Icon } from '@/components/ui/icon';
 
 declare global {
   interface Window {
@@ -13,13 +14,13 @@ declare global {
 
 const frames: Frame[] = [
   { title: 'Launch films', category: 'Film', poster: 'post1.jpg', video: 'preview1.mp4', href: '#launch-films' },
-  { title: 'Web design', category: 'Digital', poster: 'project0.jpg', href: '#web-design' },
-  { title: 'Development', category: 'Build', poster: 'project1.jpg', href: '#development' },
+  { title: 'Web design', category: 'Digital', poster: 'visions/web-design-frame.webp', href: '#web-design' },
+  { title: 'Development', category: 'Build', poster: 'visions/development-frame.webp', href: '#development' },
   { title: 'Motion', category: 'In movement', poster: 'visions/lake.webp', href: '#motion' },
   { title: 'Art direction', category: 'Perspective', poster: 'visions/optic.webp', href: '#art-direction' },
   { title: 'Interaction', category: 'Experience', poster: 'visions/titanium.webp', href: '#interaction' },
   { title: 'Studio', category: 'People', poster: 'ridge.jpg', href: '#about-studio' },
-  { title: 'Tools', category: 'Playground', poster: 'visions/orbit.webp', href: 'tools/' },
+  { title: 'Tools', category: 'Playground', poster: 'visions/tools-frame.webp', href: 'tools/' },
   { title: 'Contact', category: 'Start a project', poster: 'Back.jpg', href: '#contact' },
 ].map((frame, i) => ({ ...frame, id: i + 1, defaultPos: { x: (i % 3) * 4, y: Math.floor(i / 3) * 4, w: 4, h: 4 } }));
 
@@ -53,26 +54,26 @@ function enquiry() { document.querySelector<HTMLButtonElement>('header [data-tal
 function DetailHeader({ page }: { page: PageKey }) {
   const content = pages[page];
   return <div className="detail-intro">
-    <a className="back-link" href="#studio">← All disciplines</a>
+    <a className="back-link" href="#studio"><Icon name="left" />All disciplines</a>
     <div className="detail-heading"><span className="detail-kicker">{content.eyebrow}</span><h1 tabIndex={-1}>{content.title}</h1><p>{content.description}</p></div>
   </div>;
 }
 function ProjectLink({ project }: { project: typeof websites[number] }) {
   return <a className="website-project" href={project.url} target="_blank" rel="noopener noreferrer">
-    <div className="project-heading"><h2>{project.name}</h2><span>{project.kind} <span aria-hidden="true">↗</span></span></div>
+    <div className="project-heading"><h2>{project.name}</h2><span>{project.kind} <Icon name="diagonal" /></span></div>
     <div className="project-image"><img src={project.image} alt={`${project.name} website preview`} loading="lazy" /></div>
-    <span className="project-visit">Visit website <span aria-hidden="true">↗</span></span>
+    <span className="project-visit">Visit website <Icon name="diagonal" /></span>
   </a>;
 }
 function FilmPage() {
   return <div className="film-projects">{films.map((film, i) => <button type="button" className="film-project" key={film.id} onClick={() => window.afterformPlayFilm(i)} aria-label={`Play ${film.title}`}>
-    <span className="film-still"><img src={`post${film.id}.jpg`} alt="" loading="lazy" /><span className="film-play" aria-hidden="true">▶</span></span>
+    <span className="film-still"><img src={`post${film.id}.jpg`} alt="" loading="lazy" /><span className="film-play" aria-hidden="true"><Icon name="play" /></span></span>
     <span className="film-label"><span>{film.title}</span><small>{film.duration}</small></span>
   </button>)}</div>;
 }
 function DevelopmentPage() {
   return <>
-    <div className="development-feature"><img src="project2.jpg" alt="Proxima marketplace website" /><div><span className="detail-kicker">From design to deployment</span><h2>Built for the way people browse.</h2><p>Fluid layouts. Keyboard access. Responsive media. We carry the design through to the details of the finished website.</p><a className="detail-text-link" href={websites[2].url} target="_blank" rel="noopener noreferrer">Explore Proxima ↗</a></div></div>
+    <div className="development-feature"><img src="project2.jpg" alt="Proxima marketplace website" /><div><span className="detail-kicker">From design to deployment</span><h2>Built for the way people browse.</h2><p>Fluid layouts. Keyboard access. Responsive media. We carry the design through to the details of the finished website.</p><a className="detail-text-link" href={websites[2].url} target="_blank" rel="noopener noreferrer">Explore Proxima <Icon name="diagonal" /></a></div></div>
     <div className="delivery-list"><h2>What we build</h2>{[
       ['Responsive interfaces', 'Layouts that adapt to a phone, a tablet and a wide screen.'],
       ['Interaction and motion', 'Transitions, feedback and media that serve the experience.'],
@@ -87,7 +88,7 @@ function MotionPage() {
   }, []);
   return <>
     <div id="motionSequenceRoot" ref={root}>
-      <div className="motion-intro" ref={intro} style={{ backgroundImage: 'linear-gradient(90deg,#070809e8,#07080980),url(visions/lake.webp)', backgroundPosition: 'center', backgroundSize: 'cover' }}><div><a className="back-link" href="#studio">← All disciplines</a><span className="detail-kicker">04 / In movement</span><h1 tabIndex={-1}>Motion</h1><p>{pages.motion.description}</p><span className="motion-cue">Scroll to explore ↓</span></div></div>
+      <div className="motion-intro" ref={intro} style={{ backgroundImage: 'linear-gradient(90deg,#070809e8,#07080980),url(visions/lake.webp)', backgroundPosition: 'center', backgroundSize: 'cover' }}><div><a className="back-link" href="#studio"><Icon name="left" />All disciplines</a><span className="detail-kicker">04 / In movement</span><h1 tabIndex={-1}>Motion</h1><p>{pages.motion.description}</p><span className="motion-cue">Scroll to explore <Icon name="down" /></span></div></div>
       <div className="sequence" ref={stage} aria-label="Afterimage motion study">
         <div className="scenery" aria-hidden="true"><img src="visions/lake.webp" alt="" /><img src="visions/titanium.webp" alt="" /><img src="visions/stone.webp" alt="" /></div>
         <article><div className="shot"><img src="visions/lake.webp" alt="A silver ring above a lake" /></div><h2>Afterimage</h2><p>At first, the lake is still.</p><p>Then the reflection breaks.</p></article>
@@ -97,7 +98,7 @@ function MotionPage() {
         <div className="insert step" aria-hidden="true"><img src="visions/stone.webp" alt="" /></div>
       </div>
     </div>
-    <div className="motion-end" ref={end}><span className="detail-kicker">Light. Material. Movement.</span><h2>A different<br />point of view.</h2><a className="detail-text-link" href="#launch-films">Explore launch films ↗</a></div>
+    <div className="motion-end" ref={end}><span className="detail-kicker">Light. Material. Movement.</span><h2>A different<br />point of view.</h2><a className="detail-text-link" href="#launch-films">Explore launch films <Icon name="diagonal" /></a></div>
   </>;
 }
 function ArtPage() {
@@ -109,16 +110,16 @@ function ArtPage() {
 }
 function InteractionPage() {
   const [flipped, setFlipped] = useState(false);
-  return <div className="interaction-studies"><article><span className="detail-kicker">01 / A change of perspective</span><h2>Two sides. One identity.</h2><button className="interaction-card" aria-label="Flip studio card" aria-pressed={flipped} onClick={() => setFlipped(!flipped)}><span className={flipped ? 'turned' : ''}><img src="Front.jpg" alt="Afterform studio card, front" /><img src="Back.jpg" alt="Afterform studio card, back" /></span></button><button className="detail-text-link" onClick={() => setFlipped(!flipped)}>Flip the card ⟳</button></article><article><span className="detail-kicker">02 / A place to experiment</span><h2>Marks in motion.</h2><img className="interaction-poster" src="visions/orbit.webp" alt="Circular form in a dark composition" /><a className="detail-text-link" href="tools/">Open the tools playground ↗</a></article></div>;
+  return <div className="interaction-studies"><article><span className="detail-kicker">01 / A change of perspective</span><h2>Two sides. One identity.</h2><button className="interaction-card" aria-label="Flip studio card" aria-pressed={flipped} onClick={() => setFlipped(!flipped)}><span className={flipped ? 'turned' : ''}><img src="Front.jpg" alt="Afterform studio card, front" /><img src="Back.jpg" alt="Afterform studio card, back" /></span></button><button className="detail-text-link" onClick={() => setFlipped(!flipped)}>Flip the card <Icon name="refresh" /></button></article><article><span className="detail-kicker">02 / A place to experiment</span><h2>Marks in motion.</h2><img className="interaction-poster" src="visions/orbit.webp" alt="Circular form in a dark composition" /><a className="detail-text-link" href="tools/">Open the tools playground <Icon name="diagonal" /></a></article></div>;
 }
 function StudioPage() {
-  return <div className="studio-detail"><img src="ridge.jpg" alt="Mountain landscape behind the Afterform identity" /><div className="studio-people"><h2>Lead designers</h2><a href="https://portfolio-isharik.vercel.app/" target="_blank" rel="noopener noreferrer"><span>Sharik Hussain</span><span>Portfolio ↗</span></a><a href="https://basitbashir.vercel.app/" target="_blank" rel="noopener noreferrer"><span>Basit Bashir</span><span>Portfolio ↗</span></a></div></div>;
+  return <div className="studio-detail"><img src="ridge.jpg" alt="Mountain landscape behind the Afterform identity" /><div className="studio-people"><h2>Lead designers</h2><a href="https://portfolio-isharik.vercel.app/" target="_blank" rel="noopener noreferrer"><span>Sharik Hussain</span><span>Portfolio <Icon name="diagonal" /></span></a><a href="https://basitbashir.vercel.app/" target="_blank" rel="noopener noreferrer"><span>Basit Bashir</span><span>Portfolio <Icon name="diagonal" /></span></a></div></div>;
 }
 function DetailPage({ page }: { page: PageKey }) {
   return <article className={`detail-page ${page === 'motion' ? 'motion-page' : ''}`} aria-label={pages[page].title}>
     {page !== 'motion' && <DetailHeader page={page} />}
     <div className="detail-body">{page === 'launch-films' ? <FilmPage /> : page === 'web-design' ? <div className="website-projects">{websites.map(project => <ProjectLink key={project.name} project={project} />)}</div> : page === 'development' ? <DevelopmentPage /> : page === 'motion' ? <MotionPage /> : page === 'art-direction' ? <ArtPage /> : page === 'interaction' ? <InteractionPage /> : <StudioPage />}</div>
-    <div className="detail-close"><a href="#studio">← Explore all disciplines</a><button className="pill" onClick={enquiry}>Let’s talk <span aria-hidden="true">↗</span></button></div>
+    <div className="detail-close"><a href="#studio"><Icon name="left" />Explore all disciplines</a><button className="pill" onClick={enquiry}>Let’s talk <Icon name="diagonal" /></button></div>
   </article>;
 }
 
@@ -154,7 +155,7 @@ function App() {
   return <>
     <div className="disciplines-heading"><h2>Different disciplines.<br /><span>One point of view.</span></h2><p>From the first frame to the final interaction.<br />Explore what we do.</p></div>
     <DynamicFrameLayout frames={frames} hoverSize={6} gapSize={4} showFrames />
-    <div className="disciplines-foot"><span>Design, build, move.</span><span>Choose a frame to explore ↗</span></div>
+    <div className="disciplines-foot"><span>Design, build, move.</span><span>Choose a frame to explore <Icon name="diagonal" /></span></div>
     {page && createPortal(<DetailPage key={page} page={page} />, document.getElementById('detail-root')!)}
   </>;
 }

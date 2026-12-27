@@ -9,12 +9,12 @@ function play(i){
  if(!window.AFTERFORM_MEDIA.enabled){pendingFilm(projects[0][i][0]);return}
  const item=projects[0][i];
  const title=item[0];
- show('<video controls autoplay playsinline src="'+('film'+item[2])+'.mp4"></video><div class="controls"><span>'+title+'</span><button id="next">Next film →</button></div>',title);
+ show('<video controls autoplay playsinline src="'+('film'+item[2])+'.mp4"></video><div class="controls"><span>'+title+'</span><button id="next">Next film <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#right"/></svg></button></div>',title);
  on('#next',()=>play((i+1)%4));
 }
 const obs=new IntersectionObserver(rows=>rows.forEach(r=>{if(r.isIntersecting){r.target.classList.add('in');obs.unobserve(r.target)}}),{rootMargin:'50px'});
 all('.line').forEach(e=>{e.classList.add('reveal');obs.observe(e)});
-function menu(open){$('header').classList.toggle('open',open);$('#menu').setAttribute('aria-expanded',open);$('#menu').textContent=open?'×':'☰';scrollPage()}
+function menu(open){$('header').classList.toggle('open',open);$('#menu').setAttribute('aria-expanded',open);$('#menu').innerHTML=open?"<svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"icons.svg#close\"/></svg>":"<svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><use href=\"icons.svg#menu\"/></svg>";scrollPage()}
 on('#menu',()=>menu(!$('header').classList.contains('open')));
 all('header a').forEach(a=>a.onclick=()=>menu(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
@@ -28,18 +28,16 @@ popup.onclose=()=>{content.replaceChildren()};
 function show(html,title){stopPreview();menu(false);content.innerHTML=html;popup.setAttribute('aria-label',title);if(!popup.open)popup.showModal()}
 const services=['Launch films','Web design','Development'];
 window.afterformPlayFilm=play;
-async function copyMail(b){try{await navigator.clipboard.writeText(mail);b.textContent='Copied ✓';setTimeout(()=>b.textContent='Copy email',1800)}catch{window.prompt('Copy email',mail)}}
+async function copyMail(b){try{await navigator.clipboard.writeText(mail);b.textContent='Copied';setTimeout(()=>b.textContent='Copy email',1800)}catch{window.prompt('Copy email',mail)}}
 on('#copyMain',e=>copyMail(e.currentTarget));
 all('[data-talk]').forEach(b=>b.onclick=()=>{
- show('<div class="brief"><div class="seal"><img src="symbol.svg" alt=""><img src="type.svg" alt="Afterform"></div><small>Studio enquiries</small><h2>Let’s talk.</h2><p>What do you have in mind?</p><div class="choices">'+services.map(s=>'<button aria-pressed="false">'+s+'</button>').join('')+'</div><textarea aria-label="Project details" placeholder="Your project, timeline or a question…" rows="3"></textarea><div class="send"><button id="copy">'+mail+'</button><a id="compose" class="pill">Open email ↗</a></div></div>','Contact Afterform');
+ show('<div class="brief"><div class="seal"><img src="symbol.svg" alt=""><img src="type.svg" alt="Afterform"></div><small>Studio enquiries</small><h2>Let’s talk.</h2><p>What do you have in mind?</p><div class="choices">'+services.map(s=>'<button aria-pressed="false">'+s+'</button>').join('')+'</div><textarea aria-label="Project details" placeholder="Your project, timeline or a question…" rows="3"></textarea><div class="send"><button id="copy">'+mail+'</button><a id="compose" class="pill">Open email <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#diagonal"/></svg></a></div></div>','Contact Afterform');
  const update=()=>{const topics=all('.choices [aria-pressed=true]').map(b=>b.textContent).join(' + ');$('#compose').href='mailto:'+mail+'?subject='+encodeURIComponent(topics||'Project enquiry')+'&body='+encodeURIComponent('Hello Afterform,\n\n'+$('textarea').value)};
  all('.choices button').forEach(b=>b.onclick=()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');update()});
- $('textarea').oninput=update;update();$('#copy').title='Copy email';
+ $('textarea').oninput=update; if(b.dataset.topic){const choice=all('.choices button').find(choice=>choice.textContent===b.dataset.topic);choice?.setAttribute('aria-pressed','true')} update();$('#copy').title='Copy email';
  on('#copy',async e=>{let b=e.currentTarget;await copyMail(b);setTimeout(()=>b.textContent=mail,1820)})
 });
 on('#reel',()=>premiere());
-const flip=$('#flip');on('#flip',()=>flip.setAttribute('aria-pressed',flip.getAttribute('aria-pressed')!=='true'));
-let start;flip.ontouchstart=e=>start=e.touches[0].clientX;flip.ontouchend=e=>{if(Math.abs(e.changedTouches[0].clientX-start)>40){e.preventDefault();flip.click()}};
 const vcard=['BEGIN:VCARD','VERSION:3.0','N:Afterform;;;;','FN:Afterform','ORG:Afterform','EMAIL;TYPE=WORK:'+mail,'END:VCARD',''].join('\r\n');
 $('#save').href=URL.createObjectURL(new Blob([vcard],{type:'text/vcard'}));
 (function welcome(){
@@ -80,11 +78,11 @@ $('#save').href=URL.createObjectURL(new Blob([vcard],{type:'text/vcard'}));
  curtain.onclick=finish;
  function tick(now){
  const t=Math.max(0,now-start);
- if(t>=3500)return finish();
+ if(t>=4200)return finish();
  const fade=Math.min(1,Math.max(0,(t-2200)/600));
  montage.style.opacity=1-fade;lock.style.opacity=fade;
- // 30 fps, two frames per cut. The last nine cuts continue behind the lockup.
- const next=Math.floor(t*30/1000/2)*7%plates.length;
+ // Full plates stay in the viewport; the wordmark has a clear final hold.
+ const next=Math.floor(t/110)*7%plates.length;
  if(next!==shown&&fade<1&&plates[next].naturalWidth){
    plates[shown]?.classList.remove('exposed');
    plates[next].classList.add('exposed');shown=next

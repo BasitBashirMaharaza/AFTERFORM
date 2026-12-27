@@ -26,7 +26,7 @@ test('home goes straight to the frame grid; every discipline opens and returns',
     await expect(page.locator('#detail-root')).toBeVisible();
     await expect(page.locator('#homepage')).toBeHidden();
     await expect(page.getByRole('heading', { name: heading, exact: true, level: 1 })).toBeVisible();
-    await page.getByRole('link', { name: '← All disciplines', exact: true }).click();
+    await page.getByRole('link', { name: 'All disciplines', exact: true }).click();
     await expect(page.locator('#homepage')).toBeVisible();
     await expect(page.locator('#detail-root')).toBeHidden();
   }
@@ -63,7 +63,7 @@ test('Motion owns the original sequence and cleans it up when leaving', async ({
   await page.screenshot({ path: '../AFTERFORM-motion.png' });
   await page.evaluate(() => window.scrollTo(0, document.querySelector('#motionSequenceRoot')!.clientHeight));
   await expect(page.getByRole('heading', { name: 'A different point of view.' })).toBeVisible();
-  await page.getByRole('link', { name: '← Explore all disciplines', exact: true }).click();
+  await page.getByRole('link', { name: 'Explore all disciplines', exact: true }).click();
   await expect(page.locator('.sequence')).toHaveCount(0);
   await expect(page.locator('#studio')).toBeVisible();
   expect(errors).toEqual([]);
@@ -109,3 +109,62 @@ test('the hovered frame expands, all images load, and touch needs only one tap',
   await touch.close();
   expect(failed).toEqual([]);
 });
+
+test('frame hover reveals and resolves the coding-style Explore control', async ({ page }) => {
+  await page.goto('/#studio');
+  const frame = page.getByRole('link', { name: 'Explore Tools', exact: true });
+  await frame.hover();
+  await expect(frame.locator('.frame-explore')).toHaveCSS('opacity', '1');
+  await expect(frame.locator('.explore-word')).toHaveText('EXPLORE');
+  await expect(frame.locator('.explore-word')).toHaveAttribute('data-decoding', 'false');
+  expect(await frame.locator('.frame-explore .ui-icon use').getAttribute('href')).toBe('icons.svg#diagonal');
+  await page.locator('.dynamic-frames').screenshot({ path: '../AFTERFORM-grid-refined.png' });
+  await frame.click();
+  await expect(page.getByRole('heading', { name: 'Studio toolkit.', exact: true })).toBeVisible();
+});
+
+test('contact discipline opens a prepared enquiry and the footer wordmark is raised', async ({ page }) => {
+  await page.goto('/#contact');
+  await expect(page.getByRole('heading', { name: 'What are you working on?', exact: true })).toBeVisible();
+  await page.locator('.contact-projects [data-topic="Web design"]').click();
+  await expect(page.getByRole('dialog', { name: 'Contact Afterform' })).toBeVisible();
+  await expect(page.locator('.choices button[aria-pressed="true"]')).toHaveText('Web design');
+  await expect(page.locator('#compose')).toHaveAttribute('href', /subject=Web%20design/);
+  await page.keyboard.press('Escape');
+  expect(await page.locator('#save').getAttribute('href')).toMatch(/^blob:/);
+  const positions = await page.locator('#signature .cad').evaluate(element => {
+    const parent = element.getBoundingClientRect(), logo = element.querySelector('img')!.getBoundingClientRect();
+    return { center: (logo.top + logo.height / 2 - parent.top) / parent.height };
+  });
+  expect(positions.center).toBeLessThan(.4);
+  await page.locator('#contact').screenshot({ path: '../AFTERFORM-contact-refined.png' });
+});
+
+test('phone contact and grid use stroke icons without emoji arrows', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#studio');
+  await expect(page.locator('.dynamic-frame').first().locator('.frame-explore')).toHaveCSS('opacity', '1');
+  expect(await page.locator('body').innerText()).not.toMatch(/[↗↖↙↘↑↓←→]/);
+  await page.getByRole('link', { name: 'Explore Contact', exact: true }).click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.locator('#contact').screenshot({ path: '../AFTERFORM-contact-mobile.png' });
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  await expect(page.locator('#menu .ui-icon use')).toHaveAttribute('href', 'icons.svg#close');
+});
+
+for (const width of [320, 1440]) {
+  test(`opening plates fit fully within the ${width}px viewport`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await expect(page.locator('#welcome')).toBeVisible();
+    await expect(page.locator('#welcome .montage img').first()).toHaveCSS('object-fit', 'contain');
+    const box = await page.locator('#welcome .montage').boundingBox();
+    expect(box!.x).toBeGreaterThan(0);
+    expect(box!.width + box!.x).toBeLessThan(width);
+    expect(box!.y).toBeGreaterThan(0);
+    expect(box!.height + box!.y).toBeLessThan(900);
+    await page.screenshot({ path: `../AFTERFORM-opening-${width}.png` });
+    await page.keyboard.press('Enter');
+    await expect(page.locator('body')).not.toHaveClass(/opening/);
+  });
+}
