@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterform — Web design, development & launch films</title>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="grotesk.woff2"><link rel="stylesheet" href="site.css"><link rel="icon" href="symbol.svg">
+<body>
+<button id="welcome" aria-label="Enter Afterform"><span id="cipher" aria-hidden="true"></span></button>
+<header><a href="#home" class="brand" aria-label="Afterform home"><img src="symbol.svg" alt="">AFTERFORM</a>
+<nav><a href="#process">Process</a><a href="#studio">Studio</a><a href="#contact">Contact</a></nav>
+<button class="pill" data-talk>Let's talk <span>↗</span></button><button id="menu" aria-expanded="false" aria-label="Menu">☰</button></header>
+<main>
+<section id="home">
+<div id="sky"><div></div></div>
+<video id="teaser" aria-hidden="true" muted playsinline loop preload="none"></video><div class="identity"><div class="metal"><i></i><i></i><i></i></div>
+<h1><img src="type.svg" alt="Afterform"></h1>
+<p>Web design, development &amp; launch films</p>
+</div>
+<div class="base"><a href="#studio"><b>↓</b> Explore work</a><button id="reel" aria-label="Play Afterform film"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30"/><path d="M26 21L44 32 26 43Z"/></svg></button></div>
+</section>
+<section id="process" aria-label="Our process"><div class="method"><div class="chapterTitle"><small>01 / Process</small><small>Afterform</small></div>
+<article><img loading="lazy" decoding="async" src="step0.jpg" width="1104" height="736" alt=""><h3>The storyboard.</h3><p>We start with one question. What should someone remember after ten seconds? That answer shapes the script and the first screen.</p></article>
+<article><img loading="lazy" decoding="async" src="step1.jpg" width="1104" height="736" alt=""><h3>The direction.</h3><p>We test the lighting and camera moves, then cut the strongest shots to the voice and the beat.</p></article>
+<article><img loading="lazy" decoding="async" src="step2.jpg" width="1104" height="736" alt=""><h3>The website.</h3><p>We carry the film’s typography and pacing into a responsive site, then test the path from first view to first click.</p></article>
+</div></section>
+<section id="studio" class="pad"><div class="line"><small>02 / Studio</small><small>Afterform</small></div>
+
+<div id="services"></div><div class="leads"><small>Lead designers</small><a href="https://portfolio-isharik.vercel.app/" target="_blank" rel="noopener">Sharik Hussain</a><a href="https://basitbashir.vercel.app/" target="_blank" rel="noopener">Basit Bashir</a></div></section>
+<section id="contact" class="pad"><div class="line"><small>03 / Contact</small><a href="#home">Back to top ↑</a></div>
+<div class="pair"><div class="reach"><small>Direct enquiries</small><a class="address" href="mailto:hello@afterform.studio">hello@afterform.studio</a>
+<div class="actions"><button class="pill" data-talk>Let’s talk <span>↗</span></button><button id="copyMain">Copy email</button></div></div>
+<div class="cardArea"><button id="flip" aria-label="Flip Afterform card" aria-pressed="false"><span><img loading="lazy" decoding="async" src="Front.jpg" alt="Afterform"><img loading="lazy" decoding="async" src="Back.jpg" alt="Web design, development, launch films"></span></button>
+<div class="under"><button onclick="document.getElementById('flip').click()">Flip card ⟳</button><a href="card/">Open ↗</a><a id="save" download="Afterform.vcf">Save contact ↓</a></div></div></div></section></main>
+<dialog id="popup"><button id="closeBtn" aria-label="Close">×</button><div id="content"></div></dialog>
+<dialog id="cinema" aria-label="Afterform film. Tap or press Escape to exit."><video id="feature" preload="none" playsinline disablepictureinpicture disableremoteplayback data-src="Afterform-Launch.mp4"></video></dialog>
+<script src="media.js"></script><script src="site.js"></script></body></html>
+
+
