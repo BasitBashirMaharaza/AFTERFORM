@@ -1,11 +1,12 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><meta charset="utf-8"><script src="theme.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Afterform — Web design, development & launch films</title>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="grotesk.woff2"><link rel="stylesheet" href="site.css"><link rel="icon" href="symbol.svg">
-<link rel="stylesheet" href="edition.css"><link rel="stylesheet" href="generated/services.css"><meta name="description" content="Afterform is a studio for web design, development and launch films. Explore our work, motion studies and interactive tools."><body>
+<link rel="stylesheet" href="edition.css"><link rel="stylesheet" href="generated/services.css"><meta name="description" content="Afterform is a studio for web design, development and launch films. Explore our work, motion studies and interactive tools."><link rel="stylesheet" href="theme.css"><body>
 <button id="welcome" aria-label="Enter Afterform"><span id="cipher" aria-hidden="true"></span></button>
-<header><a href="./" class="brand" aria-label="Afterform home"><img src="symbol.svg" alt="">AFTERFORM</a>
-<nav><a href="#studio">Explore</a><a href="tools/">Tools</a><a href="#contact">Contact</a></nav>
+<header><a href="./" class="brand" aria-label="Afterform home"><img src="symbol.svg" alt=""><span>AFTERFORM</span></a>
+<nav><a href="#studio">Explore</a><a href="#contact">Contact</a></nav>
+<button type="button" id="snow-switch" aria-label="Hide snow" aria-pressed="true" hidden><svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" fill="none" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path transform="rotate(0 12 12)" d="M12 1v22M9 4l3 3 3-3M9 20l3-3 3 3"/><path transform="rotate(60 12 12)" d="M12 1v22M9 4l3 3 3-3M9 20l3-3 3 3"/><path transform="rotate(120 12 12)" d="M12 1v22M9 4l3 3 3-3M9 20l3-3 3 3"/><path class="slash" d="M3 3l18 18"/></svg></button>
 <button class="pill" data-talk>Let's talk <span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#diagonal"/></svg></span></button><button id="menu" aria-expanded="false" aria-label="Menu"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#menu"/></svg></button></header>
 <a class="skip-link" href="#studio">Skip to disciplines</a>
 <main id="homepage">
@@ -38,6 +39,6 @@
 <footer id="signature"></footer><script src="edition.js"></script>
 <dialog id="popup"><button id="closeBtn" aria-label="Close"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#close"/></svg></button><div id="content"></div></dialog>
 <dialog id="cinema" aria-label="Afterform film. Tap or press Escape to exit."><video id="feature" preload="none" playsinline disablepictureinpicture disableremoteplayback data-src="Afterform-Launch.mp4"></video></dialog>
-<script src="media.js"></script><script src="site.js"></script><script src="sequence.js"></script><script type="module" src="generated/services.js"></script></body></html>
+<script src="media.js"></script><script src="site.js"></script><script defer src="winter.js"></script><script src="sequence.js"></script><script type="module" src="generated/services.js"></script></body></html>
 
 

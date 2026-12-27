@@ -9,7 +9,7 @@ if (output !== path.join(root, 'dist')) throw new Error('Unexpected build output
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 
-const runtime = new Set(['index.html', 'site.css', 'edition.css', 'site.js', 'edition.js', 'sequence.js', 'media.js']);
+const runtime = new Set(['theme.css','theme.js','winter.js','index.html', 'site.css', 'edition.css', 'site.js', 'edition.js', 'sequence.js', 'media.js']);
 const mediaExtensions = new Set(['.svg', '.woff2', '.jpg', '.jpeg', '.png', '.webp', '.mp4', '.txt']);
 for (const entry of await readdir(root, { withFileTypes: true })) {
   if (entry.isFile() && (runtime.has(entry.name) || mediaExtensions.has(path.extname(entry.name)))) {

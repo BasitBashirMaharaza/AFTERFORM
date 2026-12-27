@@ -46,6 +46,7 @@ $('#save').href=URL.createObjectURL(new Blob([vcard],{type:'text/vcard'}));
  try{played=sessionStorage.getItem('afterform-flicker')==='1'}catch{}
  if((played&&!document.referrer.endsWith("/tools/")&&performance.getEntriesByType("navigation")[0]?.type!=="reload")||reduce||location.hash||scrollY>20){curtain.remove();return}
  document.body.classList.add('opening');
+ curtain.addEventListener('wheel',event=>event.preventDefault(),{passive:false});
  const bounds=[0,13,25,38,50,63.1,76,89,103,117.4];
  const chars='01/#<+>7=×[]%';
  const slots=Array.from('AFTERFORM',(_,i)=>{
@@ -65,35 +66,105 @@ $('#save').href=URL.createObjectURL(new Blob([vcard],{type:'text/vcard'}));
    const img=new Image();img.alt='';img.decoding='async';
    img.src='visions/cut'+i+(i<2?'.webp':'.jpg');montage.append(img);return img
  });
- const ambient=document.createElement('span');ambient.className='montage-ambient';
- montage.prepend(ambient);
- const backdrops=plates.map(img=>{const copy=img.cloneNode();ambient.append(copy);return copy});
+
+ // Cut on the subject, with a longer opening and a final landscape hold.
+ const cuts=[
+   // start (ms), plate, focal point
+   [0,0,56,52],[435,5,48,41],[760,1,52,56],[1040,2,49,36],
+   [1270,3,41,46],[1460,6,54,39],[1620,4,56,36],[1760,7,50,52]
+ ];
+ for(const [,i,x,y] of cuts)plates[i].style.objectPosition=x+'% '+y+'%';
+
+ function iris(){
+   const mark=lock.firstChild.getBoundingClientRect();
+   const x=mark.left+mark.width/2,y=mark.top+mark.height/2;
+   // Use the same silhouette and aspect ratio as the navbar symbol.
+   montage.style.mask='url(symbol.svg) '+x+'px '+y+'px / '+mark.width+'px auto no-repeat';
+   const frames=Array.from({length:37},(_,i)=>{
+     const p=i/36,w=mark.width+(Math.max(innerWidth,innerHeight)*3-mark.width)*(1-p)**3;
+     return {maskSize:w+'px '+(w*28/48)+'px',maskPosition:(x-w/2)+'px '+(y-w*14/48)+'px'};
+   });
+   montage.animate(frames,{duration:650,fill:'forwards'});
+ }
  const preload=[...plates,lock.firstChild].map(img=>img.decode().catch(()=>{}));
- let shown=-1,start;
- function finish(){
+ let shown=-1,start,closing=false,ready=false;
+ function prepareLanding(){
+   ready=true;
+   // Retire the mask and nine coded slices during the final logo hold.
+   const word=slots[0].slice;
+   word.style.clipPath='none';
+   word.style.opacity=1;
+   space.replaceChildren(word);
+   montage.remove();
+   curtain.classList.add('ready');
+ }
+ function finish(dock=false){
  if(done)return;done=true;cancelAnimationFrame(frame);
  try{sessionStorage.setItem('afterform-flicker','1')}catch{}
- document.body.classList.remove('opening');document.removeEventListener('keydown',key);
- curtain.classList.add('lift');setTimeout(()=>curtain.remove(),730)
+
+ const release=()=>{
+   document.removeEventListener('keydown',key);
+   document.body.classList.remove('opening');
+   curtain.remove();
+ };
+ if(dock!==true){release();return}
+ if(!ready)prepareLanding();
+ lock.style.opacity=1;
+ const brand=document.querySelector('header .brand');
+ const bendWidth=space.getBoundingClientRect().width*.24;
+ const land=(el,target)=>{
+   const a=el.getBoundingClientRect(),b=target.getBoundingClientRect();
+   const dx=b.x+b.width/2-a.x-a.width/2,dy=b.y+b.height/2-a.y-a.height/2;
+   const ratio=b.width/a.width;
+   // Clear the shrinking wordmark before settling beside it.
+   const bend=el===lock.firstChild ? bendWidth : 0;
+   const path=Array.from({length:21},(_,i)=>{
+     const t=i/20,arc=4*t*(1-t)*bend;
+     return {transform:`translate(${dx*t-arc}px,${dy*t-arc*.12}px) scale(${1+(ratio-1)*t})`};
+   });
+   return new Animation(new KeyframeEffect(el,path,
+     {duration:990,easing:'cubic-bezier(.7,0,.16,1)',fill:'forwards'}),document.timeline)
+ };
+ curtain.onclick=release;
+ const flights=[land(lock.firstChild,brand.querySelector('img')),land(space,brand.querySelector('span'))];
+ const identity=document.querySelector('#home .identity');
+ const entrance=identity.getAnimations({subtree:true}).filter(a=>a instanceof CSSAnimation && a.playState==='paused');
+ curtain.classList.add('docking');
+ // Start the existing entrance as the traveling mark clears the hero.
+
+ for(const animation of flights)animation.play();
+ for(const animation of entrance){
+   animation.effect.updateTiming({fill:'backwards',delay:animation.effect.getTiming().delay+460});
+   animation.play();
  }
- function key(e){if(['Escape','Enter',' ','Tab'].includes(e.key))finish()}
+ Promise.allSettled(flights.map(a=>a.finished)).then(release);
+ }
+ function key(e){
+   if(['Escape','Enter',' ','Tab'].includes(e.key))curtain.click();
+   else if(['ArrowDown','ArrowUp','PageUp','PageDown','Home','End'].includes(e.key))e.preventDefault();
+ }
  document.addEventListener('keydown',key);
  curtain.onclick=finish;
  function tick(now){
  const t=Math.max(0,now-start);
- if(t>=4200)return finish();
- const fade=Math.min(1,Math.max(0,(t-2200)/600));
- montage.style.opacity=1-fade;lock.style.opacity=fade;
- // Full plates stay in the viewport; the wordmark has a clear final hold.
- const next=Math.floor(t/110)*7%plates.length;
- if(next!==shown&&fade<1&&plates[next].naturalWidth){
-   plates[shown]?.classList.remove('exposed');backdrops[shown]?.classList.remove('exposed');
-   plates[next].classList.add('exposed');backdrops[next].classList.add('exposed');shown=next
+ if(t>=3380)return finish(true);
+ if(t>=3100){
+   if(!ready)prepareLanding();
+   frame=requestAnimationFrame(tick);
+   return;
  }
+ const fade=Math.min(1,Math.max(0,(t-2470)/300));
+ montage.style.opacity=1-fade;lock.style.opacity=fade;
+ const next=cuts.findLast(([at,i])=>at<=t&&plates[i].naturalWidth)?.[1];
+ if(next!==undefined&&next!==shown&&!closing){
+   plates[shown]?.classList.remove('exposed');
+   plates[next].classList.add('exposed');shown=next;
+ }
+ if(t>=2060&&!closing){closing=true;iris()}
  if(Math.floor(t/58)!==last){
  last=Math.floor(t/58);
  slots.forEach(({glyph,slice},i)=>{
- if(t>=2260+i*55){glyph.style.opacity=0;slice.style.opacity=1}
+ if(t>=2510+i*52){glyph.style.opacity=0;slice.style.opacity=1}
  else glyph.textContent=chars[(last*5+i*7)%chars.length];
  })
  }
@@ -102,7 +173,7 @@ $('#save').href=URL.createObjectURL(new Blob([vcard],{type:'text/vcard'}));
  Promise.race([Promise.all(preload),new Promise(resolve=>setTimeout(resolve,850))]).then(()=>{
    if(done)return;
    start=performance.now();
-   lock.animate([{transform:'scale(.92)'},{transform:'scale(1)'}],{duration:600,delay:2200,easing:'cubic-bezier(.2,.6,.35,1)',fill:'both'});
+
    tick(start)
  });
 })();

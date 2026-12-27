@@ -1,0 +1,46 @@
+@font-face{font-family:Plex;src:url(../mono.woff2);font-display:swap}
+html{background:var(--surface)}
+html body:has(#card),html[data-theme=light] body:has(#card){
+ isolation:isolate;background:var(--surface);color:var(--ink);
+ font:12px/1.5 Plex,monospace;letter-spacing:.09em;
+ --scene:url(../ridge.jpg);
+}
+html[data-theme=light] body:has(#card){--scene:url(../visions/dawn.webp)}
+body::before,body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1}
+body::before{background:var(--scene) center/cover;filter:grayscale(1);opacity:.67}
+body::after{background:linear-gradient(to bottom,color-mix(in srgb,var(--surface) 60%,transparent),transparent 46%,var(--surface)),radial-gradient(ellipse at center,transparent 15%,color-mix(in srgb,var(--surface) 58%,transparent))}
+@media(prefers-reduced-motion:no-preference){
+ body::before{animation:parallax 22s ease-in-out infinite alternate}
+ @keyframes parallax{from{transform:scale(1.02)}to{transform:scale(1.1) translateY(-1%)}}
+ main{animation:arrive .65s cubic-bezier(.2,.7,.23,1) both}
+ @keyframes arrive{from{opacity:0;transform:translateY(13px)}}
+}
+.return-home{position:fixed;top:18px;left:clamp(16px,4vw,60px);z-index:2;padding:10px 0;display:flex;align-items:center;text-transform:uppercase;text-decoration:none;font-size:11px;letter-spacing:.13em}
+main{width:min(86vw,690px,103svh);padding:77px 0 44px}
+#card{box-shadow:0 23px 55px #0005}
+#card::before,#card::after{content:'';position:absolute;width:14px;height:14px;border:solid var(--ink);opacity:.55;pointer-events:none}
+#card::before{left:-13px;top:-13px;border-width:1px 0 0 1px}
+#card::after{right:-13px;bottom:-13px;border-width:0 1px 1px 0}
+#hint{font-size:10px;text-transform:uppercase;letter-spacing:.15em;margin:31px auto 22px;color:var(--muted)}
+nav{display:flex;gap:0;flex-wrap:nowrap;justify-content:center}
+nav>*{font:11px/1.4 Plex,monospace;letter-spacing:.075em;text-transform:uppercase;border-radius:0;border:none;border-block:1px solid var(--linework);background:color-mix(in srgb,var(--surface) 60%,transparent);padding:0 clamp(12px,2vw,29px);min-height:48px;white-space:nowrap;transition:background .24s,color .24s}
+nav>*+*{border-left:1px solid var(--linework)}
+nav>*:after{content:'↗';font:14px Arial,sans-serif;margin-left:13px;transition:transform .2s ease}
+nav #save:after{content:'↓'}
+nav>*:is(:hover,:focus-visible){background:var(--ink);color:var(--surface)}
+nav>*:hover:after{transform:translate(1px,-2px)}
+nav>*:active{opacity:.74}
+#status{font-size:11px;letter-spacing:.05em}
+@media(max-width:580px){
+ nav>*{padding:0 2.7vw;font-size:clamp(9px,2.47vw,11px);letter-spacing:.03em}
+ nav>*:after{margin-left:5px;font-size:11px}
+}
+@media(max-height:490px) and (orientation:landscape){
+ main{width:88vw;grid-template-columns:minmax(0,1fr) 154px;padding:63px 0 20px;gap:32px}
+ nav{flex-direction:column}
+ nav>*+*{border-left:none;border-top:none}
+ nav>*{padding:0 6px}
+ #hint{margin:0 0 12px}
+}
+[data-theme=light] body:has(#card) main nav a::after{background:transparent}
+@media(orientation:portrait){body::before{background-size:auto 74%;background-position:center bottom;background-repeat:no-repeat;mask-image:linear-gradient(transparent 25%,#000 46%)}}

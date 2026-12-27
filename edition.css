@@ -1,5 +1,4 @@
 .montage,.montage img,.lockup{position:absolute;inset:0;width:100%;height:100%}
-.montage img{object-fit:cover;visibility:hidden}
 .lockup{display:grid;justify-items:center;align-content:center;gap:2vmin;opacity:0}
 .lockup>img{width:15vmin;height:15vmin}
 .lockup #cipher{width:min(58vmin,82vw)}
@@ -96,7 +95,6 @@
 @media(min-width:701px) and (max-width:1000px){header:not(.open) nav{gap:16px}}
 
 .montage{overflow:hidden}
-.montage img{position:absolute;inset:50% auto auto 50%;width:max(307vw,460.5vh);height:auto;max-width:none;visibility:visible;transform:translate(-50%,-50%);filter:grayscale(1)}
 .sequence article,.sequence .insert{border-color:#ffffff45;box-shadow:0 10px 32px #0008}
 .sequence h2{font-weight:350;letter-spacing:-.065em;text-shadow:0 2px 18px #0006}
 .sequence p{background:rgba(9,10,11,.87);color:#edeef0;box-shadow:none;border-left:1px solid #fff8;font:400 clamp(12px,.95vw,16px)/1.52 Plex,monospace;text-wrap:wrap}
@@ -131,9 +129,6 @@ header .pill,.actions .pill,.choices button,.filmIndex button,.base button,heade
 :is(header,.actions,.choices,.filmIndex,.base) :is(button,a):active{scale:.975;transition-duration:80ms}
 
 /* Snapcn's full-frame cuts, graded together before the crossfade. */
-#welcome .montage{filter:grayscale(1) contrast(1.06) brightness(.82)}
-#welcome .montage img{inset:0;height:100%;width:100%;transform:none;filter:none;visibility:hidden;object-fit:cover}
-#welcome .montage img.exposed{visibility:visible}
 #sky{overflow:hidden;animation:none}
 #sky .range{width:max(100vw,177.69svh);height:max(56.28vw,100svh);top:50%;left:50%;translate:-50% -50%;background:none;animation:none;transform:scale(1.045)}
 .range i,.range b{position:absolute;inset:0;display:block}
@@ -191,8 +186,6 @@ header .pill,.actions .pill,.choices button,.filmIndex button,.base button,heade
 .sequence article.wide p{text-shadow:0 1px 8px black}
 
 /* Keep the full opening plates within the screen instead of cropping them. */
-#welcome .montage{inset:clamp(20px,5vmin,72px);width:auto;height:auto;border:1px solid #ffffff16;background:#060708}
-#welcome .montage img{inset:0;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;transform:none}
 #welcome .lockup{gap:24px;padding:32px}
 #welcome .lockup>img{width:clamp(60px,10vmin,112px);height:clamp(60px,10vmin,112px)}
 #welcome .lockup #cipher{width:min(64vw,700px)}
@@ -201,10 +194,68 @@ header .pill,.actions .pill,.choices button,.filmIndex button,.base button,heade
 #signature .cad>div{z-index:2}
 .fields a .ui-icon{width:11px;height:11px;margin-left:4px}
 #signature .control .ui-icon{width:10px;height:10px}
-@media(max-width:640px){#welcome .montage{inset:20px 16px}#welcome .lockup{padding:20px;gap:20px}#welcome .lockup #cipher{width:82vw}#signature .cad img{top:34%}}
+@media(max-width:640px){#welcome .lockup{padding:20px;gap:20px}#welcome .lockup #cipher{width:82vw}#signature .cad img{top:34%}}
 
-#welcome .montage{inset:0;width:100%;height:100%;border:0;background:#08090a}
-#welcome .montage>img{inset:0;width:100%;height:100%;object-fit:contain;background:none;z-index:1}
-#welcome .montage .montage-ambient{position:absolute;inset:-8%;overflow:hidden;opacity:.67}
-#welcome .montage .montage-ambient img{width:100%;height:100%;inset:0;object-fit:cover;filter:blur(34px) brightness(.6);transform:scale(1.08)}
-#welcome .montage:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#07080922,transparent 35%,transparent 65%,#07080922);z-index:2}
+
+#signature{padding:0 5vw;color:#d7d7d5;background:#090a0b}
+#signature>div{border:0}
+#signature .fields{max-width:1380px;border:0;grid-template-columns:2fr repeat(3,1fr);padding:48px 0 0}
+#signature .fields>div{border:0;padding:0 12px;font:14px Space,sans-serif;gap:10px}
+#signature .fields h2{color:#96979a}
+.stamp img{width:52px}.stamp p{max-width:22ch;line-height:1.5;color:#b6b6ba}
+.paper{position:relative;isolation:isolate;margin:0 auto;max-width:1700px;overflow:hidden}
+.print{display:block;width:100%;overflow:visible}
+.ground,.dust,.relic svg{fill:none;stroke:#eee;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ink{fill:none;stroke:#f2f1eb;stroke-width:22;stroke-linejoin:bevel;filter:url(#tooth);cursor:pointer;transform-origin:center;transform-box:fill-box;transition:rotate .26s var(--ease)}
+.strike{transform-box:fill-box;transform-origin:center bottom;transform:rotate(var(--slant))}
+.strike:hover .ink{rotate:-6deg}
+.dust{opacity:0;transform-origin:center bottom;transform-box:fill-box}
+#signature .relic{position:absolute;width:10%;aspect-ratio:1;top:5%;padding:0;transition:scale .24s}
+.relic svg{display:block;width:100%;height:100%;stroke-width:2.8}
+.relic0{left:9%}.relic1{left:45%}.relic2{left:81%}
+.relic:hover{scale:1.12}
+.fall{position:absolute;top:-18%;color:#ccc;z-index:-1;font:clamp(12px,1.5vw,27px) Plex,monospace}
+.fall i{display:block;cursor:pointer;font-style:normal;transition:translate .36s ease-out}
+#signature .signoff,#signature .colophon{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:auto;max-width:1380px}
+#signature .signoff{padding:20px 0 40px;font:400 clamp(17px,2vw,34px) Space,sans-serif;letter-spacing:-.05em}
+.signoff div{display:flex;gap:10px}
+.signoff a{padding:12px 19px;border:1px solid #aaa;border-radius:40px;font:12px Plex,monospace;letter-spacing:0}
+.signoff a:first-child,.signoff a:hover{background:#eeeee9;color:#111}
+#signature .colophon{border-top:1px solid #fff3;padding:20px 0;color:#aaa}
+#signature .colophon,#signature .colophon button{font:10px Plex,monospace;text-transform:uppercase;letter-spacing:.06em}
+@media(prefers-reduced-motion:no-preference){
+ #signature:not(.entered) :is(.print,.relic,.signoff,.fall){visibility:hidden}
+ .entered .ground{animation:drawInk .72s ease-out both;stroke-dasharray:1}
+ .entered .strike{animation:stampInk .47s var(--delay) both}
+ .entered .dust{animation:impact .38s calc(var(--delay) + .21s) both}
+ .entered .relic{animation:popInk .52s var(--delay) both}
+ .entered .relic svg{animation:boil 2.1s steps(8) infinite alternate}
+ .entered .fall{animation-name:drizzle;animation-iteration-count:infinite;animation-timing-function:linear}
+ .entered .signoff{animation:riseInk .53s 1.35s both}
+ #signature:is(.out,.paused) *{animation-play-state:paused!important}
+}
+@keyframes drawInk{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes stampInk{0%{translate:0 -65%;opacity:0}52%{translate:0 0;scale:1.06 .86;opacity:1}76%{scale:.98 1.04}100%{scale:1}}
+@keyframes impact{from{opacity:1;scale:.7}to{scale:1.4 2;opacity:0}}
+@keyframes popInk{0%{opacity:0;translate:0 36%;rotate:-16deg}65%{opacity:1;translate:0 -8%;rotate:4deg}100%{translate:0 0}}
+@keyframes boil{from{rotate:-4deg;translate:0 1%}to{rotate:5deg;translate:0 -2%}}
+@keyframes drizzle{to{top:110%;rotate:240deg}}
+@keyframes riseInk{from{opacity:0;translate:0 14px}}
+@media(max-width:760px){
+ #signature .fields{grid-template-columns:1fr 1fr;gap:26px 0;padding-top:28px}
+ #signature .fields>div{font-size:12px;padding:0}
+ .paper{margin-top:28px}
+ #signature .signoff{flex-direction:column;align-items:flex-start}
+ .signoff a{padding:10px 12px;font-size:11px}
+ #signature .colophon,#signature .colophon button{font-size:9px;letter-spacing:0}
+ #signature .colophon{gap:5px}
+}
+@media(prefers-reduced-motion:reduce){#toggleInk,.fall{display:none}}
+
+
+/* One full-bleed exposure at a time. Keep the focal point fixed during the push. */
+#welcome .montage{filter:grayscale(1) contrast(1.06) brightness(.88)}
+#welcome .montage img{visibility:hidden;object-fit:cover;max-width:none}
+#welcome .montage img.exposed{visibility:visible;animation:exposure 1.12s cubic-bezier(.2,.55,.4,1) both}
+#welcome .montage:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse,transparent 40%,color-mix(in srgb,var(--surface) 36%,transparent))}
+@keyframes exposure{from{transform:scale(1.065)}to{transform:scale(1)}}

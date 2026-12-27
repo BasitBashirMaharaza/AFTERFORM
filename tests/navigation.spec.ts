@@ -12,6 +12,20 @@ test('deployment output serves every site area and streaming media without sourc
   }
 });
 
+test('daylight artwork follows the saved theme across the site', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await page.locator('#theme-switch').click()
+  await expect(page.locator('#sky .range i').first()).toHaveCSS('background-image', /dawn\.webp/)
+  for (const path of ['/tools/', '/card/', '/']) {
+    await page.goto(path)
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+    await expect(page.locator('#theme-switch')).toHaveAccessibleName('Switch to dark mode')
+  }
+  await page.locator('#theme-switch').click()
+  await expect(page.locator('#sky .range i').first()).toHaveCSS('background-image', /ridge\.jpg/)
+})
+
 test('home goes straight to the frame grid; every discipline opens and returns', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -123,7 +137,7 @@ test('frame hover reveals and resolves the coding-style Explore control', async 
   await expect(page.getByRole('heading', { name: 'Studio toolkit.', exact: true })).toBeVisible();
 });
 
-test('contact discipline opens a prepared enquiry and the footer wordmark is raised', async ({ page }) => {
+test('contact discipline opens a prepared enquiry and the sketch footer responds to motion controls', async ({ page }) => {
   await page.goto('/#contact');
   await expect(page.getByRole('heading', { name: 'What are you working on?', exact: true })).toBeVisible();
   await page.locator('.contact-projects [data-topic="Web design"]').click();
@@ -132,11 +146,13 @@ test('contact discipline opens a prepared enquiry and the footer wordmark is rai
   await expect(page.locator('#compose')).toHaveAttribute('href', /subject=Web%20design/);
   await page.keyboard.press('Escape');
   expect(await page.locator('#save').getAttribute('href')).toMatch(/^blob:/);
-  const positions = await page.locator('#signature .cad').evaluate(element => {
-    const parent = element.getBoundingClientRect(), logo = element.querySelector('img')!.getBoundingClientRect();
-    return { center: (logo.top + logo.height / 2 - parent.top) / parent.height };
-  });
-  expect(positions.center).toBeLessThan(.4);
+
+  await page.locator('#signature .paper').scrollIntoViewIfNeeded();
+  await expect(page.locator('#signature')).toHaveClass(/entered/);
+  await expect(page.locator('#signature .strike')).toHaveCount(9);
+  await expect(page.locator('#signature .relic')).toHaveCount(3);
+  await page.locator('#toggleInk').click();
+  await expect(page.locator('#toggleInk')).toHaveText('Resume motion');
   await page.locator('#contact').screenshot({ path: '../AFTERFORM-contact-refined.png' });
 });
 
@@ -152,16 +168,34 @@ test('phone contact and grid use stroke icons without emoji arrows', async ({ pa
   await expect(page.locator('#menu .ui-icon use')).toHaveAttribute('href', 'icons.svg#close');
 });
 
+test('hero entrance overlaps the navbar landing without shifting the page', async ({ page }) => {
+  await page.addInitScript(() => {
+    const watch = () => {
+      const hero = document.querySelector('#home .identity')
+      if (hero && document.querySelector('#welcome.docking') && Number(getComputedStyle(hero).opacity) > .05) {
+        document.documentElement.dataset.landingWidth = String(document.documentElement.clientWidth)
+      } else if (document.querySelector('#welcome') || document.readyState === 'loading') requestAnimationFrame(watch)
+    }
+    requestAnimationFrame(watch)
+  })
+  await page.goto('/')
+  await expect(page.locator('html')).toHaveAttribute('data-landing-width', /\d+/, { timeout: 10000 })
+  await expect(page.locator('#welcome')).toHaveCount(0)
+  await expect(page.locator('header .brand')).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.clientWidth)).toBe(Number(await page.locator('html').getAttribute('data-landing-width')))
+  await expect(page.locator('#home .identity')).toHaveCSS('opacity', '1')
+})
+
 for (const width of [320, 1440]) {
-  test(`opening plates fit fully within the ${width}px viewport`, async ({ page }) => {
+  test(`one opening shot fills the ${width}px viewport`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
     await expect(page.locator('#welcome')).toBeVisible();
-    await expect(page.locator('#welcome .montage > img').first()).toHaveCSS('object-fit', 'contain');
+    await expect(page.locator('#welcome .montage img.exposed')).toHaveCSS('object-fit', 'cover');
     const box = await page.locator('#welcome .montage').boundingBox();
     expect(box!.x).toBe(0);
     expect(box!.width).toBe(width);
-    await expect(page.locator('#welcome .montage-ambient img').first()).toHaveCSS('object-fit', 'cover');
+    await expect(page.locator('#welcome .montage img:visible')).toHaveCount(1);
     expect(box!.y).toBe(0);
     expect(box!.height).toBe(900);
     await page.screenshot({ path: `../AFTERFORM-opening-${width}.png` });
@@ -169,3 +203,43 @@ for (const width of [320, 1440]) {
     await expect(page.locator('body')).not.toHaveClass(/opening/);
   });
 }
+
+test('snow leaves three distinct metal strips and moves when touched', async ({ page }) => {
+  await page.goto('/#openingShot')
+  const strips = page.locator('#home .metal i')
+  const snow = page.locator('#home .metal canvas.powder')
+  await expect(snow).toBeVisible()
+  await expect(strips).toHaveCount(3)
+  const paths = await strips.evaluateAll(nodes => nodes.map(node => getComputedStyle(node).clipPath))
+  expect(new Set(paths).size).toBe(3)
+  expect(paths[2]).toContain('98.67%')
+  const box = await snow.boundingBox()
+  await page.mouse.click(box!.x + box!.width * .84, box!.y + 16)
+  await expect(strips.last()).toBeVisible()
+  await page.hover('#reel')
+  await expect(page.locator('#home .identity')).toBeHidden()
+  await expect(page.locator('#teaser')).toHaveCSS('opacity', '1')
+})
+
+test('studio card flips and its surrounding backdrop returns home', async ({ page }) => {
+  await page.goto('/card/')
+  await page.locator('#card').click()
+  await expect(page.locator('#card')).toHaveAttribute('aria-pressed','true')
+  await page.mouse.click(8,260)
+  await expect(page).toHaveURL(/\/#openingShot$/)
+})
+
+test('snow preference survives reload and both themes', async ({page}) => {
+  await page.goto('/#openingShot')
+  const toggle = page.locator('#snow-switch')
+  await toggle.click()
+  await expect(toggle).toHaveAccessibleName('Show snow')
+  await page.reload()
+  await expect(page.locator('#flurry')).toBeHidden()
+  await page.locator('#theme-switch').click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme','light')
+  await expect(page.locator('html')).not.toHaveClass(/spilling/)
+  await toggle.click()
+  await expect(page.locator('#flurry')).toBeVisible()
+  await expect(toggle).toHaveAccessibleName('Hide snow')
+})
