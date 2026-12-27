@@ -4,8 +4,12 @@
  const captions=[...stage.querySelectorAll('p')],title=stage.querySelector('h2');
  const copy=captions.map(el=>el.textContent);
  const [hand,boot]=stage.querySelectorAll('.insert'),moon=stage.querySelector('.moon');
- const disc=stage.querySelector('.flood'),outro=stage.querySelector('.outro');
+ const studio=document.querySelector('#studio');
  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ captions.forEach((el,i)=>{
+   el.setAttribute('aria-label',copy[i]);
+   el.innerHTML='<b aria-hidden="true"></b><span aria-hidden="true"></span>';
+ });
  const letters=[...title.textContent].map(c=>{
    const s=document.createElement('span');s.textContent=c;return s
  });
@@ -33,7 +37,7 @@
  function paint(now){
    frame=0;
    const dt=Math.max(0,(now-last)/1000);last=now;
-   p+=(target-p)*(1-Math.exp(-dt/.18));
+   p+=(target-p)*(1-Math.exp(-dt/.105));
    if(Math.abs(target-p)<.00008)p=target;
    else frame=requestAnimationFrame(paint);
    const intro=clamp(p/.135),t=clamp((p-.135)/.865);
@@ -41,6 +45,12 @@
    stage.style.visibility=p?'visible':'hidden';
    hero.inert=p>.07;
    stage.style.backgroundColor='rgba(9,10,11,'+out(intro)+')';
+   const flood=io(span(.88,.992));
+   const radius=mix(Math.max(w,1.5*h)*.029*(1+1.6*span(.8,.93)**2),Math.hypot(W,H)*.55,flood);
+   studio.inert=t<.88;
+   studio.style.visibility=t<.88?'hidden':'';
+   studio.style.transform=t>=.88&&target<1?'translateY('+((target-1)*track)+'px)':'';
+   studio.style.clipPath=flood<1?'circle('+radius+'px at 50% '+(y+h/2)+ 'px)':'none';
    if(!p)return;
    const open=out(span(.02,.4,intro)),exit=io(span(.28,.38));
    A.style.clipPath='inset(0 0 '+(1-open)*100+'% 0)';
@@ -66,33 +76,46 @@
    const lens=C.querySelector('.lens');
    const cw=Math.max(w,1.5*h),ch=cw/1.5;
    size(lens,cw,ch);pos(lens,(w-cw)/2,(h-ch)/2,'scale('+z+')');
-   moon.style.transform='translateY('+(1-out(span(.61,.74)))*ch*.62+'px)';
+   moon.style.opacity=span(.61,.695);
+   moon.style.transform='translateY('+(1-out(span(.61,.74)))*ch*.24+'px)';
    const k=out(span(.71,.77));
+   boot.style.opacity=1-span(.8,.88);
    pos(boot,x+w-iw+edge+(1-k)*(x+iw*1.3),y+h*.44,'rotate('+(12-10*k)+'deg)');
    boot.style.visibility=k?'visible':'hidden';
-   const flood=io(span(.88,.95));
-   const radius=mix(cw*.036*z,Math.hypot(W,H)*.55,flood);
-   disc.style.clipPath='circle('+radius+'px at 50% '+(y+h/2)+ 'px)';
-   disc.style.visibility=t>=.88?'visible':'hidden';
-   const finish=out(span(.94,.995));outro.style.opacity=finish;
-   outro.style.transform='translateY('+(1-finish)*24+'px)';
    captions.forEach((el,i)=>{
      let amount=span(...times[i]);
      if(!i)amount=Math.max(amount,span(.55,1,intro));
      if((i===2||i===3)&&grow<1)amount=0;
      const n=Math.round(copy[i].length*amount);
      if(el.dataset.n!==String(n)){
-       el.textContent=copy[i].slice(0,n);el.dataset.n=n;
+       el.firstChild.textContent=copy[i].slice(0,n);
+       el.lastChild.textContent=copy[i].slice(n);
+       el.classList.toggle('blank',n===0);el.dataset.n=n;
        el.classList.toggle('typing',amount>0&&amount<1)
      }
    })
  }
  function read(){
    const next=clamp(-root.getBoundingClientRect().top/track);
-   if(next===target&&frame)return;
+   if(next===target&&(frame||next===1&&p===1))return;
    target=next;
    if(!frame){last=performance.now()-16;frame=requestAnimationFrame(paint)}
  }
+ // Direct links should land immediately, without scrubbing through every shot.
+ document.addEventListener('click',event=>{
+   const link=event.target.closest('a[href="#studio"],a[href="#contact"],a[href="#openingShot"]');
+   if(!link||event.defaultPrevented||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+   const destination=document.querySelector(link.hash);
+   if(!destination)return;
+   event.preventDefault();
+   if(location.hash!==link.hash)history.pushState(null,'',link.hash);
+   destination.scrollIntoView({behavior:'instant'});
+   cancelAnimationFrame(frame);frame=0;
+   target=p=clamp(-root.getBoundingClientRect().top/track);
+   paint(performance.now());
+   destination.tabIndex=-1;
+   destination.focus({preventScroll:true});
+ });
  new ResizeObserver(layout).observe(stage);
  addEventListener('scroll',read,{passive:true});layout()
 })();
