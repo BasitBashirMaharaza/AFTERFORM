@@ -1,5 +1,17 @@
 import { expect, test } from '@playwright/test';
 
+test('deployment output serves every site area and streaming media without source files', async ({ request }) => {
+  for (const url of ['/', '/tools/', '/card/', '/generated/services.js', '/generated/services.css', '/visions/lake.webp', '/grotesk.woff2']) {
+    expect((await request.get(url)).status(), url).toBe(200);
+  }
+  const film = await request.get('/Afterform-Launch.mp4', { headers: { Range: 'bytes=0-15' } });
+  expect(film.status()).toBe(206);
+  expect((await film.body()).length).toBe(16);
+  for (const url of ['/package.json', '/src/main.tsx', '/scripts/serve.mjs', '/.git/config']) {
+    expect((await request.get(url)).status(), url).toBe(404);
+  }
+});
+
 test('home goes straight to the frame grid; every discipline opens and returns', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
