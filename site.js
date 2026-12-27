@@ -27,35 +27,7 @@ on('#closeBtn',()=>popup.close());popup.onclick=e=>{if(e.target===popup)popup.cl
 popup.onclose=()=>{content.replaceChildren()};
 function show(html,title){stopPreview();menu(false);content.innerHTML=html;popup.setAttribute('aria-label',title);if(!popup.open)popup.showModal()}
 const services=['Launch films','Web design','Development'];
-const showcase=$('#services');
-projects.forEach((list,i)=>{
- const group=document.createElement('div');
- group.className='collection';
- group.innerHTML='<h3>'+(i?'Web design & development':'Launch films')+'</h3><div class="tiles"></div>';
- list.forEach(([name,url,id],n)=>{
- const tile=document.createElement(i?'a':'button');
- if(i){tile.href='https://'+url+'.vercel.app/';tile.target='_blank';tile.rel='noopener'}
- else tile.onclick=()=>play(n);
- tile.innerHTML='<span class="visual">'+(i?'<img decoding="async" src="project'+id+'.jpg" alt="" loading="lazy">':'<img decoding="async" src="post'+id+'.jpg" data-src="preview'+id+'.mp4" alt="">')+'<i>'+(i?'↗':'▶')+'</i></span><span class="legend">'+name+'<small>'+(i?'↗':url)+'</small></span>';
- if(i){
- const label=tile.querySelector('.legend');
- const meta=document.createElement('span');meta.className='webInfo';
- meta.innerHTML='<small>0'+(n+1)+' / '+['Commerce','Ecosystem','Marketplace'][n]+'</small>';
- meta.append(label);meta.insertAdjacentHTML('beforeend','<span class="visit">Visit website ↗</span>');tile.append(meta)
- }else{
- const badge=tile.querySelector('i');badge.textContent='▶';
- const label=tile.querySelector('.legend');
- label.insertAdjacentHTML('beforeend','<span class="pulseBars" aria-hidden="true"><em></em><em></em><em></em><em></em><em></em></span>');
- }
- group.lastChild.append(tile);
- });
- if(!i){
- group.classList.add('screening');
- const buttons=group.querySelector('.tiles');buttons.id='filmIndex';buttons.className='filmIndex';
- group.insertBefore(document.createRange().createContextualFragment('<button id="screen"><img id="poster" alt="" loading="lazy"><span class="filmCaption"><small id="filmTime"></small><span id="filmName"></span></span><span id="playSpot">▶</span></button>'),buttons)
- }
- showcase.append(group);
-});
+window.afterformPlayFilm=play;
 async function copyMail(b){try{await navigator.clipboard.writeText(mail);b.textContent='Copied ✓';setTimeout(()=>b.textContent='Copy email',1800)}catch{window.prompt('Copy email',mail)}}
 on('#copyMain',e=>copyMail(e.currentTarget));
 all('[data-talk]').forEach(b=>b.onclick=()=>{
@@ -193,51 +165,4 @@ $('a.brand').addEventListener('click',e=>{
  scrollTo({top:0,behavior:'instant'});
  location.reload()
 });
-const films=$('.collection'),screen=$('#screen'),index=$('#filmIndex'),filmRows=all('#filmIndex button');
-let selected=-1,near=false,filmTimer=0,movie=null;
-function halt(){clearTimeout(filmTimer);if(movie){movie.pause();movie.remove();movie=null}}
-function loopShot(){
- if(!window.AFTERFORM_MEDIA.enabled)return;
- halt();
- if(!near||reduce||document.hidden||cinema.open||popup.open||navigator.connection?.saveData)return;
- filmTimer=setTimeout(()=>{
- const v=document.createElement('video');movie=v;
- v.muted=true;v.loop=true;v.playsInline=true;v.src='preview'+projects[0][selected][2]+'.mp4';
- v.onplaying=()=>{if(movie===v&&!v.isConnected)screen.prepend(v)};
- v.play().catch(()=>{})
- },190)
-}
-function choose(i,animate=true){
- if(i===selected)return;
- selected=i;
- const [title,duration,id]=projects[0][i];
- screen.setAttribute('aria-label','Play '+title);
- $('#poster').src='post'+id+'.jpg';$('#filmName').textContent=title;
- $('#filmTime').textContent='0'+(i+1)+'   /   '+duration;
- filmRows.forEach((btn,n)=>btn.setAttribute('aria-pressed',n===i));
- if(!reduce&&animate){
- $('#poster').animate([{opacity:.45,transform:'scale(1.045)'},{opacity:1,transform:'scale(1)'}],{duration:250,easing:'cubic-bezier(.22,.78,.2,1)'});
- $('#filmName').animate([{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:210})
- }
- loopShot()
-}
-filmRows.forEach((btn,i)=>{
- btn.onpointerenter=e=>{if(e.pointerType==='mouse')choose(i)};
- btn.onfocus=()=>choose(i,false);btn.onclick=()=>{choose(i);play(i)}
-});
-choose(0);screen.onclick=()=>play(selected);
-screen.onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();choose((selected+(e.key==='ArrowLeft'||e.key==='ArrowUp'?3:1))%4)}};
-let touchX;
-screen.ontouchstart=e=>touchX=e.touches[0].clientX;
-screen.ontouchend=e=>{const dx=touchX-e.changedTouches[0].clientX;if(Math.abs(dx)>45){e.preventDefault();choose((selected+(dx>0?1:3))%4)}};
-screen.onpointermove=e=>{if(reduce||e.pointerType!=='mouse')return;const r=screen.getBoundingClientRect();$('#playSpot').style.translate=(e.clientX-r.left-r.width*.77)*.44+'px '+(e.clientY-r.top-r.height*.5)*.63+'px'};
-screen.onpointerleave=()=>$('#playSpot').style.translate='0 0';
-new IntersectionObserver(([r])=>{near=r.isIntersecting;loopShot()},{threshold:.28}).observe(screen);
-new MutationObserver(loopShot).observe(popup,{attributes:true,attributeFilter:['open']});
-document.addEventListener('visibilitychange',loopShot);
-const appear=new IntersectionObserver(rows=>{for(const r of rows)if(r.isIntersecting){r.target.classList.add('arrived');appear.unobserve(r.target)}});
-all('.collection:last-child .tiles a,.screening').forEach(el=>{el.classList.add('enterView');appear.observe(el)});
-
-
-
 function pendingFilm(title){show('<div class="brief"><div class="seal"><img src="symbol.svg" alt=""><img src="type.svg" alt="Afterform"></div><h2>'+title+'</h2><p>Film coming soon.</p></div>',title)}

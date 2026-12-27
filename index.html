@@ -2,12 +2,13 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Afterform — Web design, development & launch films</title>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="grotesk.woff2"><link rel="stylesheet" href="site.css"><link rel="icon" href="symbol.svg">
-<link rel="stylesheet" href="edition.css"><body>
+<link rel="stylesheet" href="edition.css"><link rel="stylesheet" href="generated/services.css"><meta name="description" content="Afterform is a studio for web design, development and launch films. Explore our work, motion studies and interactive tools."><body>
 <button id="welcome" aria-label="Enter Afterform"><span id="cipher" aria-hidden="true"></span></button>
 <header><a href="./" class="brand" aria-label="Afterform home"><img src="symbol.svg" alt="">AFTERFORM</a>
-<nav><a href="#studio">Studio</a><a href="tools/">Tools</a><a href="#contact">Contact</a></nav>
+<nav><a href="#studio">Explore</a><a href="tools/">Tools</a><a href="#contact">Contact</a></nav>
 <button class="pill" data-talk>Let's talk <span>↗</span></button><button id="menu" aria-expanded="false" aria-label="Menu">☰</button></header>
-<main>
+<a class="skip-link" href="#studio">Skip to disciplines</a>
+<main id="homepage">
 <div id="openingShot"><section id="home">
 <div id="sky" aria-hidden="true"><div class="range"><i></i><i></i><b></b><i></i></div></div>
 <video id="teaser" aria-hidden="true" muted playsinline loop preload="none"></video><div class="identity"><div class="metal"><i></i><i></i><i></i></div>
@@ -16,28 +17,19 @@
 </div>
 <div class="base"><a href="#studio"><b>↓</b> Explore work</a><button id="reel" aria-label="Play Afterform film"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30"/><path d="M26 21L44 32 26 43Z"/></svg></button></div>
 </section>
-<div class="sequence" aria-label="Afterimage"><div class="scenery" aria-hidden="true"><img src="visions/lake.webp" alt=""><img src="visions/titanium.webp" alt=""><img src="visions/stone.webp" alt=""></div>
-<article><div class="shot"><img src="visions/lake.webp" alt="A silver ring above a lake"></div><h2>Afterimage</h2>
-<p>At first, the lake is still.</p><p>Then the reflection breaks.</p></article>
-<div class="insert reflection"><img src="visions/lake.webp" alt=""></div>
-<article><div class="shot"><img src="visions/titanium.webp" alt="Light tracing ridges of machined metal"></div>
-<p>A ridge catches the light.</p><p>Then the next. And the next.</p></article>
-<article><div class="lens"><div class="moon"></div><img src="visions/stone.webp" alt="A moon rises behind a dark tower"><i></i></div>
-<p>The moon rises.</p><p>The circle becomes a lens.</p></article>
-<div class="insert step"><img src="visions/stone.webp" alt=""></div>
+</div>
+<section id="studio" class="pad"><div class="line"><small>01 / Disciplines</small><small>Afterform</small></div>
 
-</div></div>
-<section id="studio" class="pad"><div class="line"><small>01 / Studio</small><small>Afterform</small></div>
-
-<div id="services"></div><div class="leads"><small>Lead designers</small><a href="https://portfolio-isharik.vercel.app/" target="_blank" rel="noopener">Sharik Hussain</a><a href="https://basitbashir.vercel.app/" target="_blank" rel="noopener">Basit Bashir</a></div></section>
+<div id="services"><p class="services-loading">Explore our disciplines.</p></div><noscript><p>Enable JavaScript to explore the interactive grid. <a href="mailto:hello@afterform.studio">Contact the studio ↗</a></p></noscript><div class="leads"><small>Lead designers</small><a href="https://portfolio-isharik.vercel.app/" target="_blank" rel="noopener">Sharik Hussain</a><a href="https://basitbashir.vercel.app/" target="_blank" rel="noopener">Basit Bashir</a></div></section>
 <section id="contact" class="pad"><div class="line"><small>02 / Contact</small><a href="#openingShot">Back to top ↑</a></div>
 <div class="pair"><div class="reach"><small>Direct enquiries</small><a class="address" href="mailto:hello@afterform.studio">hello@afterform.studio</a>
 <div class="actions"><button class="pill" data-talk>Let’s talk <span>↗</span></button><button id="copyMain">Copy email</button></div></div>
 <div class="cardArea"><button id="flip" aria-label="Flip Afterform card" aria-pressed="false"><span><img loading="lazy" decoding="async" src="Front.jpg" alt="Afterform"><img loading="lazy" decoding="async" src="Back.jpg" alt="Web design, development, launch films"></span></button>
 <div class="under"><button onclick="document.getElementById('flip').click()">Flip card ⟳</button><a href="card/">Open ↗</a><a id="save" download="Afterform.vcf">Save contact ↓</a></div></div></div></section></main>
+<main id="detail-root" hidden></main>
 <footer id="signature"></footer><script src="edition.js"></script>
 <dialog id="popup"><button id="closeBtn" aria-label="Close">×</button><div id="content"></div></dialog>
 <dialog id="cinema" aria-label="Afterform film. Tap or press Escape to exit."><video id="feature" preload="none" playsinline disablepictureinpicture disableremoteplayback data-src="Afterform-Launch.mp4"></video></dialog>
-<script src="media.js"></script><script src="site.js"></script><script src="sequence.js"></script></body></html>
+<script src="media.js"></script><script src="site.js"></script><script src="sequence.js"></script><script type="module" src="generated/services.js"></script></body></html>
 
 

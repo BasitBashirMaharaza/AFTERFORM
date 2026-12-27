@@ -1,11 +1,9 @@
-(()=>{
- const root=document.querySelector('#openingShot'),stage=document.querySelector('.sequence');
+window.initAfterformMotion=(root,stage,hero,studio)=>{
  const scenery=stage.querySelector('.scenery'),[lake,metal,stone]=scenery.children;
- const hero=document.querySelector('#home'),[A,B,C]=stage.querySelectorAll('article');
+ const [A,B,C]=stage.querySelectorAll('article');
  const captions=[...stage.querySelectorAll('p')],title=stage.querySelector('h2');
  const copy=captions.map(el=>el.textContent);
  const [hand,boot]=stage.querySelectorAll('.insert'),moon=stage.querySelector('.moon');
- const studio=document.querySelector('#studio');
  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
  captions.forEach((el,i)=>{
    el.setAttribute('aria-label',copy[i]);
@@ -22,7 +20,7 @@
  function size(el,w,h){el.style.width=w+'px';el.style.height=h+'px'}
  let W,H,w,h,x,y,tw,th,iw,track,p=0,target=0,last=0,frame=0;
  function layout(){
-   W=stage.clientWidth; H=stage.clientHeight;track=root.offsetHeight-H;
+   W=stage.clientWidth; H=stage.clientHeight;track=Math.max(1,root.offsetHeight-H);
    const portrait=W<H*.9,aw=W-(W<640?32:64),ah=H-116;
    w=portrait?aw:Math.min(aw,ah*1.5);h=portrait?Math.min(ah,w*1.3):w/1.5;
    x=(W-w)/2;y=(H-h)/2+18;
@@ -110,21 +108,8 @@
    target=next;
    if(!frame){last=performance.now()-16;frame=requestAnimationFrame(paint)}
  }
- // Direct links should land immediately, without scrubbing through every shot.
- document.addEventListener('click',event=>{
-   const link=event.target.closest('a[href="#studio"],a[href="#contact"],a[href="#openingShot"]');
-   if(!link||event.defaultPrevented||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
-   const destination=document.querySelector(link.hash);
-   if(!destination)return;
-   event.preventDefault();
-   if(location.hash!==link.hash)history.pushState(null,'',link.hash);
-   destination.scrollIntoView({behavior:'instant'});
-   cancelAnimationFrame(frame);frame=0;
-   target=p=clamp(-root.getBoundingClientRect().top/track);
-   paint(performance.now());
-   destination.tabIndex=-1;
-   destination.focus({preventScroll:true});
- });
- new ResizeObserver(layout).observe(stage);
- addEventListener('scroll',read,{passive:true});layout()
-})();
+ const resize=new ResizeObserver(layout);
+ resize.observe(stage);
+ addEventListener('scroll',read,{passive:true});layout();
+ return ()=>{cancelAnimationFrame(frame);resize.disconnect();removeEventListener('scroll',read)};
+};

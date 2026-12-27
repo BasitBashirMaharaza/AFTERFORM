@@ -32,8 +32,8 @@
 .outro{display:grid;place-content:center;text-align:center;font:400 min(7vw,11vh)/1 Space,sans-serif;letter-spacing:-.07em;background:none}
 .outro small{font:11px Plex,monospace;letter-spacing:.15em;color:#ccc;margin-bottom:24px}
 @media(prefers-reduced-motion:no-preference){
- #openingShot{height:750svh;position:relative}
- #home,.sequence{height:100svh;position:sticky;top:0}
+ #motionSequenceRoot{height:750svh;position:relative}
+ .motion-intro,.sequence{height:100svh;position:sticky;top:0}
  .sequence{margin-top:-100svh;perspective:1400px;visibility:hidden}
  .sequence article,.insert{position:absolute;top:0;left:0}
  .sequence.portrait article:first-of-type p:first-of-type{left:5%;top:22%;max-width:65%}
@@ -117,7 +117,7 @@
 .sequence .lens{isolation:isolate;overflow:hidden}
 .sequence .lens i{display:none}
 @media(prefers-reduced-motion:no-preference){
- #studio{position:relative;margin-top:-100svh;scroll-margin-top:0;padding-top:max(80px,10svh);overflow-anchor:none}
+ .motion-end{position:relative;margin-top:-100svh;scroll-margin-top:0;padding-top:max(80px,10svh);overflow-anchor:none}
  #studio>.line{margin-bottom:0}
  #studio .screening{translate:none;opacity:1}
  .sequence article:first-of-type p:last-of-type{left:5%}
