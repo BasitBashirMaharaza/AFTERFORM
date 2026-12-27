@@ -90,8 +90,15 @@ header nav a:active{transform:scale(.96)}
 .identity canvas.powder{top:-13px;bottom:auto;height:calc(100% + 15px);overflow:visible}
 .identity #flurry{bottom:auto}
 [data-theme=light] #home .identity canvas{filter:invert(1)}
-#home.watching #teaser{z-index:1}
-#home.watching .identity{visibility:hidden}
+#home #teaser{z-index:1}
+#home .identity{z-index:2}
+#home.watching #teaser{pointer-events:auto;cursor:pointer}
+#home.watching .identity{pointer-events:none}
+#home.watching::before{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at center,#0006,transparent 78%)}
+body:has(#cinema[open]) #home .identity,#home.watching .identity,[data-theme=light] #home.watching .identity{filter:drop-shadow(0 2px 9px #0009)}
+[data-theme=light] #home.watching .identity canvas,[data-theme=light] body:has(#cinema[open]) #home .identity canvas{filter:none}
+body:has(#cinema[open]) #home .identity{opacity:0}
+#home.watching .base>a{pointer-events:none}
 #home.watching .base{z-index:2}
 #snow-switch:not([hidden]){display:grid;place-items:center;position:relative;flex:none;margin-left:auto;margin-right:9px;width:36px;height:36px;border:1px solid var(--linework);border-radius:50%;background:color-mix(in srgb,var(--surface) 56%,transparent);color:var(--ink);padding:0;cursor:pointer}
 #snow-switch:not([hidden])+#theme-switch{margin-left:0}

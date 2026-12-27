@@ -225,7 +225,13 @@ function peek(){
  teaser.play().then(()=>{if(hoverLive)hero.classList.add('watching')}).catch(stopPreview)
 }
 trigger.onpointerenter=e=>{if(e.pointerType==='mouse')peek()};
-trigger.onpointerleave=trigger.onblur=stopPreview;
+trigger.onpointerleave=e=>{
+ if(!hero.classList.contains('watching')||!hero.contains(e.relatedTarget))stopPreview()
+};
+trigger.onblur=stopPreview;
+hero.onpointerleave=stopPreview;
+teaser.onclick=premiere;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&hoverLive)stopPreview()});
 trigger.onfocus=()=>{if(trigger.matches(':focus-visible'))peek()};
 document.addEventListener('visibilitychange',stopPreview);
 addEventListener('scroll',()=>{if(hoverLive&&scrollY>50)stopPreview()},{passive:true});

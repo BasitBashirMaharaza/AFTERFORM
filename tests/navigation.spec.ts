@@ -217,7 +217,8 @@ test('snow leaves three distinct metal strips and moves when touched', async ({ 
   await page.mouse.click(box!.x + box!.width * .84, box!.y + 16)
   await expect(strips.last()).toBeVisible()
   await page.hover('#reel')
-  await expect(page.locator('#home .identity')).toBeHidden()
+  await expect(page.locator('#home .identity')).toBeVisible()
+  await expect(page.locator('#home .identity')).toHaveCSS('opacity','1')
   await expect(page.locator('#teaser')).toHaveCSS('opacity', '1')
 })
 
@@ -257,6 +258,28 @@ test('reel preview and player fill the viewport', async ({page}) => {
   await expect(page.locator('#cinema')).toHaveCSS('width', viewport.width+'px')
   await expect(page.locator('#cinema')).toHaveCSS('height', viewport.height+'px')
   await expect(page.locator('#feature')).toHaveJSProperty('controls', false)
+  await expect(page.locator('#feature')).toHaveJSProperty('muted', false)
+  await expect(page.locator('#home .identity')).toHaveCSS('opacity','0')
   await page.keyboard.press('Escape')
   await expect(page.locator('#cinema')).not.toBeVisible()
+  await expect(page.locator('#home .identity')).toHaveCSS('opacity','1')
 })
+
+for (const mode of ['dark','light']) {
+  test('clicking the branded preview plays with sound in '+mode, async ({page})=>{
+    await page.addInitScript(value=>localStorage.setItem('afterform-theme',value),mode)
+    await page.goto('/#openingShot')
+    await page.hover('#reel')
+    await expect(page.locator('#home')).toHaveClass(/watching/)
+    await expect(page.locator('#teaser')).toHaveJSProperty('muted',true)
+    await expect(page.locator('#home .identity')).toHaveCSS('opacity','1')
+    const {width,height}=page.viewportSize()!
+    await page.mouse.move(width/2,height/2,{steps:5})
+    await page.waitForFunction(()=> (document.querySelector('#teaser') as HTMLVideoElement).currentTime>1)
+    await page.screenshot({path:'../../work/branded-'+mode+'.jpg'})
+    await page.mouse.click(width/2,height/2)
+    await expect(page.locator('#feature')).toHaveJSProperty('paused',false)
+    await expect(page.locator('#feature')).toHaveJSProperty('muted',false)
+    await expect(page.locator('#home .identity')).toHaveCSS('opacity','0')
+  })
+}

@@ -311,7 +311,7 @@ h1{position:relative;container-type:inline-size}
 #teaser{position:absolute;inset:0;height:100%;width:100%;max-height:none;pointer-events:none;object-fit:contain;background:#050608;opacity:0;transition:opacity .38s}
 #home .identity,#home .base>a{transition:opacity .34s}
 #home.watching #teaser{opacity:1;animation:splitIn .41s steps(1) both}
-#home.watching .identity,#home.watching .base>a{opacity:0}
+#home.watching .base>a{opacity:0}
 @keyframes splitIn{0%{clip-path:inset(42% 0 51%);transform:translateX(-3%)}19%{clip-path:polygon(0 18%,100% 18%,100% 35%,0 35%,0 53%,100% 53%,100% 84%,0 84%);transform:translateX(1.6%);filter:contrast(2)}37%{clip-path:inset(14% 0);transform:translateX(-1.2%)}54%{clip-path:inset(7% 0);transform:translateX(.6%);filter:brightness(1.4)}71%{clip-path:inset(0);transform:none}}
 #process{height:220svh;padding:0;position:relative;scroll-margin:0}
 #process .method{display:block;position:sticky;top:0;height:100svh;overflow:hidden;background:#070809}
