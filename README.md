@@ -20,14 +20,16 @@ The React/TypeScript component lives in `components/ui/dynamic-frame-layout.tsx`
 `src/main.tsx` mounts the grid into the existing site and renders service views into a separate main element. Existing branding, contact, footer and film players remain in the original static files.
 
 ```sh
-npm run build   # Type-check and regenerate the static JS/CSS bundles
-npm test        # Chrome browser navigation, media, responsive and reduced-motion checks
+npm run build   # Type-check, regenerate bundles and package the entire site into dist/
+npm test        # Build dist/ and run Chrome browser checks against that deployment output
 npm run preview # Serve the repository at http://localhost:4173
 ```
 
 ## Deploy
 
-Deploy the repository root as a static site. The generated production files in `generated/` are included, so an unchanged checkout can be served directly. After changing React components or styles, run `npm ci` and `npm run build` before deployment. No server-side framework or rewrite rules are needed.
+Vercel uses `vercel.json`: framework **Other**, build command **npm run build**, output directory **dist**. The build packages the homepage, service bundle, tools, contact card, images, fonts and films into that directory. No server-side framework or rewrite rules are needed. Failed deployments do not replace the last successful production deployment.
+
+The generated component files in `generated/` are included, so a checkout can also be served directly with `npm run preview`. After changing React components or styles, run `npm ci` and `npm run build` before deployment.
 
 ## Media
 
