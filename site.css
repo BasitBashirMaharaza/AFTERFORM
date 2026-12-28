@@ -432,8 +432,8 @@ h1{position:relative;container-type:inline-size}
 #studio .leads:has(a:is(:hover,:focus-visible)):before,#studio .leads:has(a:is(:hover,:focus-visible)):after{transform:scaleY(.6);opacity:.42}
 #studio .leads small{font:10px/1.4 Plex,monospace;letter-spacing:.19em;color:var(--muted)}
 #studio .leads small:last-of-type{margin-top:12px}
-#studio .leads a{font:500 clamp(12px,1.23vw,20px)/1.35 Space,sans-serif;letter-spacing:.095em;text-decoration:none;padding:3px 0 6px;color:var(--ink);transition:translate .25s}
-#studio .leads a[href^="mailto:"]{font:12px/1.4 Plex,monospace;letter-spacing:.1em}
+#studio .leads a{font:400 clamp(10px,.81vw,11px)/1.4 Plex,monospace;letter-spacing:.12em;text-decoration:none;padding:3px 0 6px;color:var(--ink);transition:translate .25s}
+#studio .leads a[href^="mailto:"]{font:11px/1.4 Plex,monospace;letter-spacing:.1em}
 #studio .leads a:after{display:block;bottom:0;background:currentColor;scale:1;opacity:.44}
 #studio .leads a:is(:hover,:focus-visible):after{opacity:1;animation:teamLine .48s ease-out}
 @keyframes teamLine{from{transform:scaleX(0)}}

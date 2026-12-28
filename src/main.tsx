@@ -33,8 +33,8 @@ const films = [
   { title: 'Axilmas', duration: '00:40', id: 5 },
 ];
 const websites = [
-  { name: "Pulse OS", kind: "Business software", image: "project3.jpg", url: "https://pulse-os-one.vercel.app/" },
-  { name: "Bagley", kind: "Open source", image: "project4.jpg", url: "https://bagley-ebon.vercel.app/" },
+  { name: "Pulse OS", kind: "Business software", image: "pulse-field.svg", url: "https://pulse-os-one.vercel.app/" },
+  { name: "Bagley", kind: "Open source", image: "bagley-layers.svg", url: "https://bagley-ebon.vercel.app/" },
   { name: 'Kashmir Handicrafts', kind: 'Commerce', image: 'project0.jpg', url: 'https://kashmirhandicraft.vercel.app/' },
   { name: 'Prosper Atlas', kind: 'Ecosystem', image: 'project1.jpg', url: 'https://prosper-atlas-echoplex.vercel.app/' },
   { name: 'Proxima', kind: 'Marketplace', image: 'project2.jpg', url: 'https://proxima-byecho.vercel.app/' },
@@ -73,7 +73,8 @@ function Showcase({ cinema }: { cinema: boolean }) {
   const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
   const root = useRef<HTMLElement>(null);
   const media = useRef<HTMLVideoElement>(null);
-  const start = useRef(0);
+  const start = useRef([0,0]);
+  const wheel = useRef({time:0, sum:0, locked:false});
   const active = slides[index];
   const number = (n:number) => String(n).padStart(2,'0');
   const cycle = (n:number) => setIndex(i => (i+n+slides.length)%slides.length);
@@ -96,15 +97,38 @@ function Showcase({ cinema }: { cinema: boolean }) {
     else video.play().catch(()=>{});
     return () => video.pause();
   }, [index,stopped,reduced]);
+  useEffect(() => {
+    const el = root.current!;
+    function scroll(e: WheelEvent) {
+      if (e.ctrlKey || modal || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.top > 2 || rect.bottom < innerHeight-2) return;
+      const state=wheel.current, now=performance.now();
+      const step = Math.sign(e.deltaY);
+      if (now-state.time>190 || state.sum*step<0) {state.sum=0;state.locked=false}
+      state.time=now;
+      if (!state.locked && (index+step<0 || index+step>=slides.length)) return;
+      e.preventDefault();
+      if(state.locked)return;
+      state.sum+=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
+      if(Math.abs(state.sum)>=32){state.locked=true;setIndex(index+step)}
+    }
+    el.addEventListener('wheel',scroll,{passive:false});
+    return ()=>el.removeEventListener('wheel',scroll)
+  },[index,modal,slides.length]);
   const action = cinema
-    ? <button className="lx-go film-project" aria-label={'Play '+active.name} onClick={()=>window.afterformPlayFilm(index)}>▶　Play film</button>
+    ? <button className="lx-go film-project" aria-label={'Play '+active.name} onClick={()=>window.afterformPlayFilm(index)}>Play film</button>
     : <a className="lx-go" href={active.url} target="_blank" rel="noopener noreferrer">Visit website <Icon name="diagonal"/></a>;
   return <section ref={root} aria-label={cinema?'Film selection':'Website selection'}
     className={'lx '+(cinema?'lx-film':'lx-web')+(stopped?' lx-stopped':'')}
     onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();cycle(e.key==='ArrowLeft'?-1:1)}}}
-    onTouchStart={e=>{start.current=e.touches[0].clientX}}
-    onTouchEnd={e=>{const dx=start.current-e.changedTouches[0].clientX;if(Math.abs(dx)>60)cycle(Math.sign(dx))}}>
-    <div className="lx-art" aria-hidden="true">
+    onTouchStart={e=>{start.current=[e.touches[0].clientX,e.touches[0].clientY]}}
+    onTouchEnd={e=>{
+      const dx=start.current[0]-e.changedTouches[0].clientX,dy=start.current[1]-e.changedTouches[0].clientY;
+      if(Math.abs(dx)>55 && Math.abs(dx)>Math.abs(dy))cycle(Math.sign(dx))
+    }}>
+    {!cinema && <div key={active.image} className="lx-haze" style={{backgroundImage:"url("+active.image+")"}}/>}
+    <div className="lx-art" aria-hidden="true" onClick={cinema?()=>window.afterformPlayFilm(index):undefined}>
       {slides.map((s,i)=><div key={s.name} className={'lx-layer'+(i===index?' current':'')}>
         <img src={s.image} alt=""/>
         {i===index && cinema && !reduced && <video ref={media} src={s.clip} poster={s.image} muted playsInline loop/>}
@@ -118,28 +142,28 @@ function Showcase({ cinema }: { cinema: boolean }) {
     <div className="lx-copy">
       <div key={index} className="lx-type">
         <small>{cinema?'Launch film　 /　':'Web design　 /　'}{active.meta}</small>
-        <h2 aria-label={active.name}>{active.name.split(" ").map((word,j)=><span className="lx-word" key={j} aria-hidden="true">{j>0 && "\u00a0"}{Array.from(word).map((letter,i)=><span key={i} style={{animationDelay:(j*5+i)*22+"ms"}}>{letter}</span>)}</span>)}</h2>
+        <h2 aria-label={active.name}>{cinema ? active.name : <>{active.name.split(" ").map((word,j)=><span className="lx-word" key={j} aria-hidden="true">{j>0 && "\u00a0"}{Array.from(word).map((letter,i)=><span key={i} style={{animationDelay:(j*5+i)*22+"ms"}}>{letter}</span>)}</span>)}</>}</h2>
       </div>
       {action}
     </div>
     <div className="lx-bottom">
       <div className="lx-list" role="group" aria-label="Choose project">
         {slides.map((s,i)=><button key={s.name} aria-pressed={index===i} onClick={()=>setIndex(i)}>
-          <span>{s.name}</span>
+          {cinema && <><small>{number(i+1)}</small><img src={s.image} alt=""/></>}<span>{s.name}</span>{cinema && <small>{s.meta}</small>}
           <i>{i===index && <b onAnimationEnd={()=>cycle(1)}/>}</i>
         </button>)}
       </div>
       <div className="lx-buttons">
-        <button aria-label="Previous project" onClick={()=>cycle(-1)}>←</button>
-        {!reduced && <button aria-label={paused?'Resume slideshow':'Pause slideshow'} onClick={()=>setPaused(!paused)}>{paused?'▶':'Ⅱ'}</button>}
-        <button aria-label="Next project" onClick={()=>cycle(1)}>→</button>
+        <button aria-label="Previous project" onClick={()=>cycle(-1)}>Prev</button>
+        {!reduced && <button aria-label={paused?'Resume slideshow':'Pause slideshow'} onClick={()=>setPaused(!paused)}>{paused?'Resume':'Pause'}</button>}
+        <button aria-label="Next project" onClick={()=>cycle(1)}>Next</button>
       </div>
     </div>
   </section>
 }
 function DevelopmentPage() {
   return <>
-    <div className="development-feature"><img className="development-loop" src="visions/development-loop.svg" alt="Animated interface schematic showing a responsive layout and its connected components" /><div><span className="detail-kicker">From design to deployment</span><h2>Built for the way people browse.</h2><p>Fluid layouts. Keyboard access. Responsive media. We carry the design through to the details of the finished website.</p><a className="detail-text-link" href={websites[2].url} target="_blank" rel="noopener noreferrer">Explore Proxima <Icon name="diagonal" /></a></div></div>
+    <div className="development-feature"><img className="development-loop" src="visions/development-loop.svg" alt="Animated interface schematic showing a responsive layout and its connected components" /><div><span className="detail-kicker">From design to deployment</span><h2>Built for the way people browse.</h2><p>Fluid layouts. Keyboard access. Responsive media. We carry the design through to the details of the finished website.</p><a className="detail-text-link" href={websites.find(w=>w.name==='Proxima')!.url} target="_blank" rel="noopener noreferrer">Explore Proxima <Icon name="diagonal" /></a></div></div>
     <div className="delivery-list"><h2>What we build</h2>{[
       ['Responsive interfaces', 'Layouts that adapt to a phone, a tablet and a wide screen.'],
       ['Interaction and motion', 'Transitions, feedback and media that serve the experience.'],

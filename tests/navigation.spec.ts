@@ -332,11 +332,44 @@ test('project viewers expose all work and keep the mobile heading clear', async 
     expect(back!.x+back!.width).toBeLessThan(title!.x)
     for(let i=0;i<count;i++){
       await list.nth(i).click()
-      await expect(page.locator('.lx h2')).toHaveAccessibleName(await list.nth(i).textContent() || '')
+      await expect(page.locator('.lx h2')).toHaveAccessibleName(await list.nth(i).locator('span').textContent() || '')
       await expect.poll(()=>page.locator('.lx-layer.current img').evaluate((el: HTMLImageElement)=>el.naturalWidth)).toBeGreaterThan(0)
       if(route==='web-design' && i<2)await expect(page.locator('.lx-go')).toHaveAttribute('href',['https://pulse-os-one.vercel.app/','https://bagley-ebon.vercel.app/'][i])
     }
     await page.getByRole('button',{name:'Next project'}).click()
     await expect(list.first()).toHaveAttribute('aria-pressed','true')
+  }
+})
+
+test('scroll moves through the projects and releases the page at the end',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'})
+  for(const path of ['launch-films','web-design']){
+    await page.goto('/#'+path)
+    const buttons=page.locator('.lx-list button')
+    await expect(buttons.first()).toHaveAttribute('aria-pressed','true')
+    await page.mouse.move(540,400)
+    await page.mouse.wheel(0,112)
+    await expect(buttons.nth(1)).toHaveAttribute('aria-pressed','true')
+    await page.mouse.wheel(0,-112)
+    await expect(buttons.first()).toHaveAttribute('aria-pressed','true')
+    await buttons.last().click()
+    await page.mouse.wheel(0,160)
+    await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(0)
+  }
+})
+test('card actions stay available at phone and desktop widths',async({page})=>{
+  for(const width of [320,1440]){
+    await page.setViewportSize({width,height:800})
+    await page.addInitScript(()=>Object.defineProperty(navigator,'share',{configurable:true,value:async ({url}:{url:string})=>{document.body.dataset.shared=url}}))
+    await page.goto('/card/')
+    await expect(page.locator('nav a').first()).toHaveAttribute('href','mailto:hello@afterform.studio')
+    await expect.poll(()=>page.locator('#rotor img').evaluateAll(imgs=>imgs.every(i=>(i as HTMLImageElement).naturalWidth===1400))).toBeTruthy()
+    await page.locator('#card').click()
+    await expect(page.locator('#card')).toHaveAttribute('aria-pressed','true')
+    const download=page.waitForEvent('download')
+    await page.locator('#save').click()
+    expect((await download).suggestedFilename()).toBe('Afterform.vcf')
+    await page.locator('#share').click()
+    await expect(page.locator('body')).toHaveAttribute('data-shared',page.url())
   }
 })
