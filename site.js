@@ -19,7 +19,17 @@ on('#menu',()=>menu(!$('header').classList.contains('open')));
 all('header a').forEach(a=>a.onclick=()=>menu(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
 const head=$('header');
-function scrollPage(){head.classList.toggle('dark',scrollY>45||head.classList.contains('open'))}
+let lastScroll=Math.max(0,scrollY);
+function scrollPage(){
+ const y=Math.max(0,Math.min(scrollY,document.documentElement.scrollHeight-innerHeight));
+ const pinned=head.classList.contains('open')||document.body.classList.contains('opening');
+ head.classList.toggle('dark',y>45||pinned);
+ if(y<=45||pinned)head.classList.remove('nav-away');
+ else if(Math.abs(y-lastScroll)>=5)head.classList.toggle('nav-away',y>lastScroll);
+ else return;
+ lastScroll=y;
+}
+head.addEventListener('focusin',()=>head.classList.remove('nav-away'));
 addEventListener('scroll',scrollPage,{passive:true});scrollPage();
 new IntersectionObserver(([entry])=>$('#home').classList.toggle('off',!entry.isIntersecting)).observe($('#home'));
 const popup=$('#popup'),content=$('#content');
@@ -70,27 +80,16 @@ $('#save').href=URL.createObjectURL(new Blob([vcard],{type:'text/vcard'}));
  // Cut on the subject, with a longer opening and a final landscape hold.
  const cuts=[
    // start (ms), plate, focal point
-   [0,0,56,52],[435,5,48,41],[760,1,52,56],[1040,2,49,36],
-   [1270,3,41,46],[1460,6,54,39],[1620,4,56,36],[1760,7,50,52]
+   [0,0,56,52],[435,6,54,39],[760,1,52,56],[1040,2,49,36],
+   [1270,3,41,46],[1460,5,48,41],[1620,4,56,36],[1800,7,50,52]
  ];
  for(const [,i,x,y] of cuts)plates[i].style.objectPosition=x+'% '+y+'%';
 
- function iris(){
-   const mark=lock.firstChild.getBoundingClientRect();
-   const x=mark.left+mark.width/2,y=mark.top+mark.height/2;
-   // Use the same silhouette and aspect ratio as the navbar symbol.
-   montage.style.mask='url(symbol.svg) '+x+'px '+y+'px / '+mark.width+'px auto no-repeat';
-   const frames=Array.from({length:37},(_,i)=>{
-     const p=i/36,w=mark.width+(Math.max(innerWidth,innerHeight)*3-mark.width)*(1-p)**3;
-     return {maskSize:w+'px '+(w*28/48)+'px',maskPosition:(x-w/2)+'px '+(y-w*14/48)+'px'};
-   });
-   montage.animate(frames,{duration:650,fill:'forwards'});
- }
  const preload=[...plates,lock.firstChild].map(img=>img.decode().catch(()=>{}));
- let shown=-1,start,closing=false,ready=false;
+ let shown=-1,start,ready=false;
  function prepareLanding(){
    ready=true;
-   // Retire the mask and nine coded slices during the final logo hold.
+   // Retire the montage and nine coded slices during the final logo hold.
    const word=slots[0].slice;
    word.style.clipPath='none';
    word.style.opacity=1;
@@ -153,14 +152,17 @@ $('#save').href=URL.createObjectURL(new Blob([vcard],{type:'text/vcard'}));
    frame=requestAnimationFrame(tick);
    return;
  }
- const fade=Math.min(1,Math.max(0,(t-2470)/300));
- montage.style.opacity=1-fade;lock.style.opacity=fade;
- const next=cuts.findLast(([at,i])=>at<=t&&plates[i].naturalWidth)?.[1];
- if(next!==undefined&&next!==shown&&!closing){
-   plates[shown]?.classList.remove('exposed');
-   plates[next].classList.add('exposed');shown=next;
+ // Keep a single exposure through the final push. Never reset its transform.
+ const blend=Math.min(1,Math.max(0,(t-2110)/550));
+ const fade=blend*blend*(3-2*blend);
+ montage.style.opacity=1-fade;
+ lock.style.opacity=Math.min(1,Math.max(0,(fade-.24)/.76));
+ const next=cuts.findLastIndex(([at,i])=>at<=t&&plates[i].naturalWidth);
+ if(next>shown && t<2110){
+   if(shown!==-1)plates[cuts[shown][1]].classList.remove('exposed');
+   shown=next;
+   plates[cuts[next][1]].classList.add('exposed');
  }
- if(t>=2060&&!closing){closing=true;iris()}
  if(Math.floor(t/58)!==last){
  last=Math.floor(t/58);
  slots.forEach(({glyph,slice},i)=>{
@@ -238,21 +240,118 @@ $('a.brand').addEventListener('click',e=>{
  location.reload()
 });
 function pendingFilm(title){show('<div class="brief"><div class="seal"><img src="symbol.svg" alt=""><img src="type.svg" alt="Afterform"></div><h2>'+title+'</h2><p>Film coming soon.</p></div>',title)}
+// Angular reveal adapted from Cycloto's Scroll Gradient Reveal.
+// The transparent part of the ramp keeps the live mountain scene visible.
 (function layerHandoff(){
- const page=document.getElementById('homepage'),hero=document.getElementById('openingShot');
- if(!page||!hero||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- let pending=false;
+ const page=document.getElementById('homepage'), hero=document.getElementById('openingShot');
+ const home=document.getElementById('home'), layer=document.getElementById('horizon');
+ const canvas=layer.querySelector('canvas');
+ const motion=matchMedia('(prefers-reduced-motion: reduce)');
+ const clamp=x=>Math.min(1,Math.max(0,x));
+ const smooth=x=>x*x*(3-2*x);
+ function renderer(){
+   const gl=canvas.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:false,depth:false});
+   if(!gl)return null;
+   const program=gl.createProgram();
+   function shader(type,source){
+     const sh=gl.createShader(type);
+     gl.shaderSource(sh,source);
+     gl.compileShader(sh);
+     gl.attachShader(program,sh);
+     gl.deleteShader(sh);
+   }
+   shader(gl.VERTEX_SHADER,'attribute vec2 pos;void main(){gl_Position=vec4(pos,0.,1.);}');
+   shader(gl.FRAGMENT_SHADER,`
+     precision highp float;
+     uniform vec2 res;
+     uniform float progress,day;
+     uniform vec3 surface;
+     void main(){
+       vec2 uv=gl_FragCoord.xy/res;
+       float grow=1.-pow(1.-min(1.,progress*2.),2.);
+       float rise=pow(smoothstep(0.,1.,progress),1.35);
+       // A broad flat crown with clipped shoulders, not a bell curve.
+       float x=abs(uv.x-.5);
+       float width=mix(.17,.105,smoothstep(.5,1.6,res.x/res.y));
+       float profile=1.-clamp((x-width)/(.45-width),0.,1.);
+       float crest=rise*1.22+.55*grow*profile;
+       float d=crest-uv.y;
+       float band=smoothstep(0.,.18,d);
+       vec3 mist=mix(vec3(.22,.27,.32),vec3(.64,.69,.74),day);
+       vec3 glint=mix(vec3(.89,.94,.99),vec3(.11,.15,.19),day);
+       vec3 c=mix(mist,glint,smoothstep(.04,.38,band));
+       c=mix(c,surface,smoothstep(.38,.82,band));
+       float rim=1.-smoothstep(.001,.005,abs(d-.071));
+       c=mix(c,glint,rim);
+       c=mix(surface,c,.45+.55*rim);
+       float grain=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);
+       c+=(grain-.5)*.035*(1.-smoothstep(.77,1.,band));
+       gl_FragColor=vec4(c,max(rim,smoothstep(.0,.4,band)));
+     }`);
+   gl.linkProgram(program);
+   if(!gl.getProgramParameter(program,gl.LINK_STATUS)){gl.deleteProgram(program);return null}
+   gl.useProgram(program);
+   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+   const pos=gl.getAttribLocation(program,'pos');
+   gl.enableVertexAttribArray(pos);
+   gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
+   const loc=name=>gl.getUniformLocation(program,name);
+   const size=loc('res'),time=loc('progress'),day=loc('day'),surface=loc('surface');
+   return (p,light,rgb)=>{
+     gl.viewport(0,0,canvas.width,canvas.height);
+     gl.uniform2f(size,canvas.width,canvas.height);
+     gl.uniform1f(time,p);
+     gl.uniform1f(day,light?1:0);
+     gl.uniform3fv(surface,rgb);
+     gl.drawArrays(gl.TRIANGLES,0,3);
+   };
+ }
+ let pending=false,draw,previous=-1,rgb;
+ const swatch=document.createElement('canvas').getContext('2d');
  function paint(){
-   pending=false;if(page.hidden)return;
-   const h=document.documentElement.clientHeight;
-   const y=-hero.getBoundingClientRect().top;
-   const t=Math.max(0,Math.min(1,y/(h*.85)));
-   const progress=t*t*(3-2*t);
-   page.style.setProperty('--handoff',progress.toFixed(4));
+   pending=false;
+   if(page.hidden||motion.matches)return;
+   const rect=hero.getBoundingClientRect(), h=home.offsetHeight;
+   const raw=clamp(-rect.top/Math.max(1,rect.height-h));
+   if(raw===previous)return;
+   previous=raw;
+   const p=clamp(raw/.85);
+   const fade=smooth(clamp(raw/.27));
+   const show=smooth(clamp((raw-.4)/.19));
+   home.style.setProperty('--mountain-fade',1-fade);
+   home.style.setProperty('--rise',fade);
+   layer.style.setProperty('--arrival',show);
+   layer.style.setProperty('--drift',smooth(clamp((raw-.55)/.45)));
+   layer.style.setProperty('--fill',p);
+   layer.hidden=raw===0;
+   home.querySelector('.base').inert=raw>.26;
+   if(!raw)return;
+   if(draw===undefined)draw=renderer();
+   layer.classList.toggle('fallback',!draw);
+   if(!draw)return;
+   const scale=Math.min(1,1440/rect.width,1000/h);
+   const width=Math.round(rect.width*scale),height=Math.round(h*scale);
+   if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
+   if(!rgb){
+     swatch.fillStyle=getComputedStyle(layer).color;
+     swatch.fillRect(0,0,1,1);
+     rgb=Array.from(swatch.getImageData(0,0,1,1).data.slice(0,3),v=>v/255);
+   }
+   draw(p,document.documentElement.dataset.theme==='light',rgb);
  }
  function schedule(){if(!pending){pending=true;requestAnimationFrame(paint)}}
+ function invalidate(){
+   previous=-1;rgb=null;
+   if(motion.matches){layer.hidden=true;home.querySelector('.base').inert=false}
+   schedule();
+ }
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();draw=null;invalidate()});
+ canvas.addEventListener('webglcontextrestored',()=>{draw=undefined;invalidate()});
  addEventListener('scroll',schedule,{passive:true});
- addEventListener('resize',schedule);
- new MutationObserver(schedule).observe(page,{attributes:true,attributeFilter:['hidden']});
+ addEventListener('resize',invalidate);
+ motion.addEventListener('change',invalidate);
+ new MutationObserver(invalidate).observe(page,{attributes:true,attributeFilter:['hidden']});
+ new MutationObserver(invalidate).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
  paint();
 })();

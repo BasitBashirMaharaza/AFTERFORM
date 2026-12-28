@@ -36,8 +36,8 @@ const websites = [
   { name: "Pulse OS", kind: "Business software", image: "pulse-console.webp", url: "https://pulse-os-one.vercel.app/" },
   { name: "Bagley", kind: "Open source", image: "bagley-seal.webp", url: "https://bagley-ebon.vercel.app/" },
   { name: 'Kashmir Handicrafts', kind: 'Commerce', image: 'project0.jpg', url: 'https://kashmirhandicraft.vercel.app/' },
-  { name: 'Prosper Atlas', kind: 'Ecosystem', image: 'project1.jpg', url: 'https://prosper-atlas-echoplex.vercel.app/' },
-  { name: 'Proxima', kind: 'Marketplace', image: 'project2.jpg', url: 'https://proxima-byecho.vercel.app/' },
+  { name: 'Prosper Atlas', kind: 'Ecosystem', image: 'prosper-atlas.webp', url: 'https://prosper-atlas-echoplex.vercel.app/' },
+  { name: 'Proxima', kind: 'Marketplace', image: 'proxima-dock.webp', url: 'https://proxima-byecho.vercel.app/' },
 ];
 const pages = {
   'launch-films': { title: 'Launch films', eyebrow: '01 / Film', description: 'A product, a point of view, a reason to watch. Films made to introduce what comes next.' },

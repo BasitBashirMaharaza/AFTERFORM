@@ -33,7 +33,7 @@ test('home goes straight to the frame grid; every discipline opens and returns',
   await expect(page.getByRole('link', { name: 'Explore Launch films', exact: true })).toBeVisible();
   await expect(page.locator('#homepage .sequence')).toHaveCount(0);
   const home = await page.locator('#openingShot').boundingBox();
-  expect(home?.height).toBe(1530);
+  expect(home?.height).toBe(2160);
   await expect(page.locator('.dynamic-frame')).toHaveCount(9);
   for (const [tile, heading] of [['Launch films', 'Launch films'], ['Web design', 'Web design'], ['Development', 'Development'], ['Art direction', 'Art direction'], ['Interaction', 'Interaction'], ['Studio', 'The studio']]) {
     await page.getByRole('link', { name: `Explore ${tile}`, exact: true }).click();
@@ -164,6 +164,8 @@ test('phone contact and grid use stroke icons without emoji arrows', async ({ pa
   await page.getByRole('link', { name: 'Explore Contact', exact: true }).click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.locator('#contact').screenshot({ path: '../AFTERFORM-contact-mobile.png' });
+  await page.evaluate(()=>scrollBy({top:-80,behavior:'instant'}));
+  await expect(page.locator('#menu')).toBeInViewport();
   await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await expect(page.locator('#menu .ui-icon use')).toHaveAttribute('href', 'icons.svg#close');
 });
@@ -387,4 +389,18 @@ test('web design handles wheel over the header, margin and artwork',async({page}
     await expect(title).toHaveAccessibleName('Pulse OS')
   }
   await expect(page.locator('.lx-layer.current img')).toHaveAttribute('src','pulse-console.webp')
+})
+
+test('mountains give way to the tagline and the slim header follows scroll direction',async({page})=>{
+  await page.goto('/#openingShot')
+  const bar=page.locator('body > header')
+  const scroll=async(fraction:number)=>page.evaluate(f=>scrollTo({top:innerHeight*f,behavior:'instant'}),fraction)
+  await scroll(.9)
+  await expect.poll(()=>bar.evaluate(el=>el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(0)
+  await expect(page.locator('#horizon p')).toHaveCSS('opacity','1')
+  await scroll(.7)
+  await expect(bar).toHaveCSS('padding-top','6px')
+  await expect.poll(()=>bar.evaluate(el=>el.getBoundingClientRect().top)).toBe(0)
+  await scroll(0)
+  await expect(page.locator('#horizon')).toBeHidden()
 })
