@@ -266,20 +266,56 @@ test('reel preview and player fill the viewport', async ({page}) => {
 })
 
 for (const mode of ['dark','light']) {
-  test('clicking the branded preview plays with sound in '+mode, async ({page})=>{
+  test('reel hover ends at button boundary in '+mode, async ({page})=>{
     await page.addInitScript(value=>localStorage.setItem('afterform-theme',value),mode)
     await page.goto('/#openingShot')
-    await page.hover('#reel')
+    const reel=page.locator('#reel'), preview=page.locator('#teaser')
+    await reel.hover()
     await expect(page.locator('#home')).toHaveClass(/watching/)
-    await expect(page.locator('#teaser')).toHaveJSProperty('muted',true)
+    await expect(preview).toHaveJSProperty('muted',true)
     await expect(page.locator('#home .identity')).toHaveCSS('opacity','1')
     const {width,height}=page.viewportSize()!
-    await page.mouse.move(width/2,height/2,{steps:5})
-    await page.waitForFunction(()=> (document.querySelector('#teaser') as HTMLVideoElement).currentTime>1)
-    await page.screenshot({path:'../../work/branded-'+mode+'.jpg'})
+    await page.mouse.move(width/2,height/2)
+    await expect(preview).toHaveJSProperty('paused',true)
+    await expect(preview).toHaveCSS('opacity','0')
     await page.mouse.click(width/2,height/2)
+    await expect(page.locator('#cinema')).not.toBeVisible()
+    await reel.hover()
+    await expect(preview).toHaveJSProperty('paused',false)
+    await page.mouse.down()
+    await page.mouse.up()
+    await page.mouse.move(width/2,height/2)
     await expect(page.locator('#feature')).toHaveJSProperty('paused',false)
     await expect(page.locator('#feature')).toHaveJSProperty('muted',false)
-    await expect(page.locator('#home .identity')).toHaveCSS('opacity','0')
+    await expect(preview).toHaveJSProperty('paused',true)
   })
 }
+
+for (const url of ['/#studio','/tools/','/#launch-films']) {
+  test('Studio card returns to footer on '+url,async ({page})=>{
+    await page.goto(url)
+    const link=page.locator('#signature .fields a[href$="card/"]')
+    await page.evaluate(()=>scrollTo({top:document.body.scrollHeight,behavior:'instant'}))
+    await expect(link).toBeInViewport()
+    const y=await link.evaluate(el=>el.getBoundingClientRect().top)
+    await link.click()
+    await expect(page.locator('#card')).toBeVisible()
+    await page.mouse.click(15,300)
+    await expect(page).toHaveURL(url)
+    await expect(link).toBeInViewport()
+    await expect.poll(()=>link.evaluate((el,top)=>Math.abs(el.getBoundingClientRect().top-top),y)).toBeLessThanOrEqual(2)
+  })
+}
+
+test('light mode keeps Next film readable across film changes', async ({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('afterform-theme','light'))
+  await page.goto('/#launch-films')
+  await page.locator('.film-project').first().click()
+  const next=page.locator('#next')
+  for(const src of ['film1.mp4','film0.mp4','film2.mp4','film3.mp4']){
+    await expect(page.locator('#popup video')).toHaveAttribute('src',src)
+    await next.hover()
+    await expect(next).toHaveCSS('color',await page.locator('#popup').evaluate(el=>getComputedStyle(el).color))
+    await next.click()
+  }
+})

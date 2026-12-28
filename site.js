@@ -212,27 +212,21 @@ function decode(){
  move(began);
 }
 if(!$('#welcome'))decode();
-let hoverLive=false;
+let hoverLive=false,previewId=0;
 function stopPreview(){
- hoverLive=false;hero.classList.remove('watching');teaser.pause()
+ previewId++;hoverLive=false;hero.classList.remove('watching');teaser.pause()
 }
 function peek(){
  if(!window.AFTERFORM_MEDIA.enabled)return;
  if(reduce||cinema.open||popup.open||hoverLive||document.hidden)return;
- hoverLive=true;
+ const id=++previewId;hoverLive=true;
  if(!teaser.hasAttribute('src'))teaser.src='teaser.mp4';
  teaser.muted=true;teaser.currentTime=0;
- teaser.play().then(()=>{if(hoverLive)hero.classList.add('watching')}).catch(stopPreview)
+ teaser.play().then(()=>{if(id===previewId&&hoverLive)hero.classList.add('watching')}).catch(()=>{if(id===previewId)stopPreview()})
 }
 trigger.onpointerenter=e=>{if(e.pointerType==='mouse')peek()};
-trigger.onpointerleave=e=>{
- if(!hero.classList.contains('watching')||!hero.contains(e.relatedTarget))stopPreview()
-};
-trigger.onblur=stopPreview;
-hero.onpointerleave=stopPreview;
-teaser.onclick=premiere;
+trigger.onpointerleave=trigger.onpointercancel=trigger.onblur=stopPreview;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&hoverLive)stopPreview()});
-trigger.onfocus=()=>{if(trigger.matches(':focus-visible'))peek()};
 document.addEventListener('visibilitychange',stopPreview);
 addEventListener('scroll',()=>{if(hoverLive&&scrollY>50)stopPreview()},{passive:true});
 $('a.brand').addEventListener('click',e=>{

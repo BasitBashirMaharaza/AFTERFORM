@@ -4,6 +4,19 @@
 <meta name="theme-color" content="#151619">
 <title>Afterform — Digital business card</title>
 <meta name="description" content="Afterform — Web design, development and launch films. Tap to turn the card.">
+<script>
+const source=document.referrer && new URL(document.referrer);
+const fromStudio=source && source.origin===location.origin && history.length>1 &&
+ [new URL('../',location.href).pathname,new URL('../tools/',location.href).pathname].includes(source.pathname);
+function dismiss(){
+ if(fromStudio)history.back();
+ else location.href='../#openingShot';
+}
+document.addEventListener('click',e=>{
+ if(!e.target.closest('button,a,#status'))dismiss()
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss()});
+</script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 40% 20%,#38393c,#191a1d 65%,#101113);color:#eee;font:15px Arial,sans-serif}
@@ -58,9 +71,4 @@ share.onclick=async()=>{
  catch{msg.textContent=location.href}
 };
 
-const home=document.querySelector('.return-home');
-document.addEventListener('click',e=>{
- if(!e.target.closest('button,a,#status'))home.click()
-});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')home.click()});
 </script></html>

@@ -1,11 +1,37 @@
 (()=>{
+ // Preserve the originating entry even when a hash route resets scroll on mount.
+ const cardURL=new URL("card/",document.currentScript.src).href;
+ document.addEventListener('click',e=>{
+   const link=e.target.closest('a[href]');
+   if(!link||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||link.target==='_blank')return;
+   if(link.href===cardURL){
+     history.replaceState({...history.state,cardReturn:{offset:footer.getBoundingClientRect().top,detail:!!document.querySelector('#detail-root h1')}},'');
+   }
+ });
+ addEventListener('pageshow',e=>{
+   if(!Number.isFinite(history.state?.cardReturn?.offset))return;
+   const {cardReturn,...state}=history.state;
+   history.replaceState(state,'');
+   if(e.persisted||performance.getEntriesByType('navigation')[0]?.type==='back_forward'){
+     // Detail routes mount after pageshow on a cold history navigation.
+     let remaining=90;
+     function restore(){
+       if(cardReturn.detail&&!document.querySelector('#detail-root h1')&&remaining-->0){
+         requestAnimationFrame(restore);
+         return;
+       }
+       scrollBy({top:footer.getBoundingClientRect().top-cardReturn.offset,behavior:'instant'});
+     }
+     requestAnimationFrame(()=>requestAnimationFrame(restore));
+   }
+ });
  const footer=document.getElementById('signature'),tools=document.querySelector('.matrix'),base=tools?'../':'';
  footer.innerHTML=`<div class="hatch"></div>
 <div class="fields">
 <div><h2>Navigation</h2><a href="${base}#openingShot">Home</a><a href="${base}#studio">Studio</a><a href="${base}tools/">Tools</a><a href="${base}#contact">Contact</a></div>
 <div><h2>Connect</h2><a href="mailto:hello@afterform.studio">Email us <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="${base}icons.svg#diagonal"/></svg></a><a href="https://portfolio-isharik.vercel.app/" target="_blank" rel="noopener">Sharik Hussain <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="${base}icons.svg#diagonal"/></svg></a><a href="https://basitbashir.vercel.app/" target="_blank" rel="noopener">Basit Bashir <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="${base}icons.svg#diagonal"/></svg></a></div>
 <div><h2>System</h2><small>Appearance</small>Monochrome<small>Motion</small><span id="motionState"></span></div>
-<div><h2>Resources</h2><a href="${base}card/">Studio card <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="${base}icons.svg#diagonal"/></svg></a><a href="${base}Afterform-Launch.mp4">Launch film <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="${base}icons.svg#diagonal"/></svg></a><a href="${base}tools/credits.txt">Credits <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="${base}icons.svg#diagonal"/></svg></a></div>
+<div><h2>Resources</h2><a href="${base}card/">Studio card <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="${base}icons.svg#diagonal"/></svg></a><a href="${base}Afterform-Launch.mp4">Launch film <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="${base}icons.svg#diagonal"/></svg></a></div>
 </div>
 <div class="control"><span>Web design, development &amp; launch films</span><div>© ${new Date().getFullYear()} Afterform &nbsp;/&nbsp; <time aria-label="Local time"></time> <button id="fireToggle" type="button">Pause</button> <a href="#${tools?'toolkit':'openingShot'}" aria-label="Back to top">Top <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="${base}icons.svg#up"/></svg></a></div></div>
 <div class="cad"><div><span>+ 00.FTR</span><span id="fireState"></span></div><img src="${base}outline.svg" alt="Afterform"><canvas aria-hidden="true"></canvas></div>

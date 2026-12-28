@@ -92,7 +92,6 @@ header nav a:active{transform:scale(.96)}
 [data-theme=light] #home .identity canvas{filter:invert(1)}
 #home #teaser{z-index:1}
 #home .identity{z-index:2}
-#home.watching #teaser{pointer-events:auto;cursor:pointer}
 #home.watching .identity{pointer-events:none}
 #home.watching::before{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at center,#0006,transparent 78%)}
 body:has(#cinema[open]) #home .identity,#home.watching .identity,[data-theme=light] #home.watching .identity{filter:drop-shadow(0 2px 9px #0009)}
@@ -115,3 +114,12 @@ body:has(#cinema[open]) #home .identity{opacity:0}
 @media(max-width:730px){#snow-switch:not([hidden]){margin-right:5px;width:32px;height:32px}#snow-switch svg{width:16px}}
 @media(max-width:410px){header .brand>span{width:74px}header #theme-switch+.pill{font-size:11px;padding:8px}}
 @media(prefers-reduced-motion:reduce){#snow-switch svg,#snow-switch .slash,#snow-switch::after{transition:none}}
+
+/* Keep controls on the dialog surface in both palettes, including hover. */
+#popup .controls,#popup .controls button,#popup .controls button:hover{color:var(--ink)}
+#popup .controls{background:var(--surface)}
+#popup .controls button{white-space:nowrap}
+#popup #closeBtn{color:var(--ink);background:var(--panel)}
+#popup #closeBtn:hover{color:var(--surface);background:var(--ink)}
+[data-theme=light] .delivery-list article>span{color:var(--muted)}
+[data-theme=light] #popup textarea::placeholder{color:var(--muted);opacity:1}
