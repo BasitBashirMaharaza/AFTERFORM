@@ -240,7 +240,7 @@ $('a.brand').addEventListener('click',e=>{
  location.reload()
 });
 function pendingFilm(title){show('<div class="brief"><div class="seal"><img src="symbol.svg" alt=""><img src="type.svg" alt="Afterform"></div><h2>'+title+'</h2><p>Film coming soon.</p></div>',title)}
-// Angular reveal adapted from Cycloto's Scroll Gradient Reveal.
+// Shallow horizon reveal adapted from Cycloto's Scroll Gradient Reveal.
 // The transparent part of the ramp keeps the live mountain scene visible.
 (function layerHandoff(){
  const page=document.getElementById('homepage'), hero=document.getElementById('openingShot');
@@ -270,11 +270,11 @@ function pendingFilm(title){show('<div class="brief"><div class="seal"><img src=
        vec2 uv=gl_FragCoord.xy/res;
        float grow=1.-pow(1.-min(1.,progress*2.),2.);
        float rise=pow(smoothstep(0.,1.,progress),1.35);
-       // A broad flat crown with clipped shoulders, not a bell curve.
-       float x=abs(uv.x-.5);
-       float width=mix(.17,.105,smoothstep(.5,1.6,res.x/res.y));
-       float profile=1.-clamp((x-width)/(.45-width),0.,1.);
-       float crest=rise*1.22+.55*grow*profile;
+       // A low, continuous arc. Reduce its height on narrow screens.
+       float x=abs(uv.x-.5)*2.;
+       float arc=1.-smoothstep(.04,1.06,x);
+       float lift=mix(.036,.09,smoothstep(.45,1.8,res.x/res.y));
+       float crest=rise*1.10+grow*(.14+lift*arc);
        float d=crest-uv.y;
        float band=smoothstep(0.,.18,d);
        vec3 mist=mix(vec3(.22,.27,.32),vec3(.64,.69,.74),day);
