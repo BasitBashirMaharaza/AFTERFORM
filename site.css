@@ -419,3 +419,7 @@ h1{position:relative;container-type:inline-size}
  .contact-bottom>div{width:100%;justify-content:space-between;gap:8px;flex-wrap:wrap}
  .contact-bottom>div>*{font-size:9px;gap:5px}
 }
+
+.leads{display:grid;grid-template-columns:repeat(2,max-content);align-items:center;gap:13px clamp(16px,4vw,26px);text-align:center}
+.leads small,.leads a[href^="mailto:"]{grid-column:1/-1;justify-self:center;width:auto}
+.leads small:last-of-type{margin-top:17px}
