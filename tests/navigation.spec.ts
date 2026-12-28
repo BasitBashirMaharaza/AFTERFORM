@@ -373,3 +373,18 @@ test('card actions stay available at phone and desktop widths',async({page})=>{
     await expect(page.locator('body')).toHaveAttribute('data-shared',page.url())
   }
 })
+
+test('web design handles wheel over the header, margin and artwork',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.goto('/#web-design')
+  const title=page.locator('.lx h2')
+  await expect(title).toHaveAccessibleName('Pulse OS')
+  for(const [x,y] of [[20,22],[1435,340],[1000,415]]){
+    await page.mouse.move(x,y)
+    await page.mouse.wheel(0,100)
+    await expect(title).toHaveAccessibleName('Bagley')
+    await page.mouse.wheel(0,-100)
+    await expect(title).toHaveAccessibleName('Pulse OS')
+  }
+  await expect(page.locator('.lx-layer.current img')).toHaveAttribute('src','pulse-console.webp')
+})

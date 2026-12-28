@@ -33,8 +33,8 @@ const films = [
   { title: 'Axilmas', duration: '00:40', id: 5 },
 ];
 const websites = [
-  { name: "Pulse OS", kind: "Business software", image: "pulse-field.svg", url: "https://pulse-os-one.vercel.app/" },
-  { name: "Bagley", kind: "Open source", image: "bagley-layers.svg", url: "https://bagley-ebon.vercel.app/" },
+  { name: "Pulse OS", kind: "Business software", image: "pulse-console.webp", url: "https://pulse-os-one.vercel.app/" },
+  { name: "Bagley", kind: "Open source", image: "bagley-seal.webp", url: "https://bagley-ebon.vercel.app/" },
   { name: 'Kashmir Handicrafts', kind: 'Commerce', image: 'project0.jpg', url: 'https://kashmirhandicraft.vercel.app/' },
   { name: 'Prosper Atlas', kind: 'Ecosystem', image: 'project1.jpg', url: 'https://prosper-atlas-echoplex.vercel.app/' },
   { name: 'Proxima', kind: 'Marketplace', image: 'project2.jpg', url: 'https://proxima-byecho.vercel.app/' },
@@ -99,23 +99,66 @@ function Showcase({ cinema }: { cinema: boolean }) {
   }, [index,stopped,reduced]);
   useEffect(() => {
     const el = root.current!;
+    function inGallery() {
+      const rect = el.getBoundingClientRect();
+      return rect.top <= 2 && rect.bottom >= innerHeight-2 &&
+        !document.querySelector('dialog[open], header.open');
+    }
+    const canStep = (step:number) => index+step>=0 && index+step<slides.length;
     function scroll(e: WheelEvent) {
       if (e.ctrlKey || modal || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
-      const rect = el.getBoundingClientRect();
-      if (rect.top > 2 || rect.bottom < innerHeight-2) return;
+      if (!inGallery() || !e.cancelable) return;
       const state=wheel.current, now=performance.now();
       const step = Math.sign(e.deltaY);
       if (now-state.time>190 || state.sum*step<0) {state.sum=0;state.locked=false}
       state.time=now;
-      if (!state.locked && (index+step<0 || index+step>=slides.length)) return;
+      if (!canStep(step)) return;
       e.preventDefault();
       if(state.locked)return;
       state.sum+=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
       if(Math.abs(state.sum)>=32){state.locked=true;setIndex(index+step)}
     }
-    el.addEventListener('wheel',scroll,{passive:false});
-    return ()=>el.removeEventListener('wheel',scroll)
-  },[index,modal,slides.length]);
+    if (cinema) {
+      el.addEventListener('wheel',scroll,{passive:false});
+      return ()=>el.removeEventListener('wheel',scroll);
+    }
+
+    // The fixed header and page edges are outside the gallery element.
+    let origin: Touch | undefined;
+    let swipe = 0;
+    function begin(e:TouchEvent) {
+      origin=e.touches.length===1 && inGallery() ? e.touches[0] : undefined;
+      swipe=0;
+    }
+    function track(e:TouchEvent) {
+      if (!origin || e.touches.length!==1 || !e.cancelable) {
+        origin=undefined;
+        swipe=0;
+        return;
+      }
+      const dy=origin.clientY-e.touches[0].clientY;
+      const dx=origin.clientX-e.touches[0].clientX;
+      swipe=0;
+      if (Math.abs(dy)<=Math.abs(dx) || !canStep(Math.sign(dy))) return;
+      e.preventDefault();
+      if (Math.abs(dy)>45) swipe=Math.sign(dy);
+    }
+    function finish() {
+      if (swipe && inGallery()) setIndex(index+swipe);
+      origin=undefined;
+      swipe=0;
+    }
+    window.addEventListener('wheel',scroll,{capture:true,passive:false});
+    window.addEventListener('touchstart',begin,{capture:true,passive:true});
+    window.addEventListener('touchmove',track,{capture:true,passive:false});
+    window.addEventListener('touchend',finish,true);
+    return ()=>{
+      window.removeEventListener('wheel',scroll,true);
+      window.removeEventListener('touchstart',begin,true);
+      window.removeEventListener('touchmove',track,true);
+      window.removeEventListener('touchend',finish,true);
+    };
+  },[cinema,index,modal,slides.length]);
   const action = cinema
     ? <button className="lx-go film-project" aria-label={'Play '+active.name} onClick={()=>window.afterformPlayFilm(index)}>Play film</button>
     : <a className="lx-go" href={active.url} target="_blank" rel="noopener noreferrer">Visit website <Icon name="diagonal"/></a>;
