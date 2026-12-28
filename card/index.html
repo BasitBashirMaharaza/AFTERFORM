@@ -40,11 +40,11 @@ nav>*:hover{background:#ffffff15}
 </style>
 <link rel="stylesheet" href="../theme.css"><link rel="stylesheet" href="studio.css"><a class="return-home" href="../#openingShot" aria-label="Back home">&#8592; Home</a><main>
 <button id="card" aria-label="Afterform. Show back of card" aria-pressed="false">
-<span id="rotor"><img draggable="false" fetchpriority="high" width="1400" height="800" src="front.webp" alt="Afterform"><img draggable="false" fetchpriority="low" width="1400" height="800" src="back.webp" alt="Web design, development, launch films. hello@afterform.studio"></span>
+<span id="rotor"><img draggable="false" fetchpriority="high" width="1400" height="800" src="front.webp" alt="Afterform"><img draggable="false" fetchpriority="low" width="1400" height="800" src="back.webp" alt="Web design, development, launch films. studiosafterform@gmail.com"></span>
 </button>
 <section><p id="hint">Tap or swipe to flip</p>
 <nav aria-label="Contact and share">
-<a href="mailto:hello@afterform.studio"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2 5h20v14H2z M2 6l10 7L22 6"/></svg>Email studio</a>
+<a href="mailto:studiosafterform@gmail.com"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2 5h20v14H2z M2 6l10 7L22 6"/></svg>Email studio</a>
 <a id="save" download="Afterform.vcf"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2 5h20v14H2z M5 16q3-6 6 0 M14 10h5m-5 4h4"/><circle cx="8" cy="10" r="2"/></svg>Save contact</a>
 <button id="share" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><circle cx="5" cy="12" r="2.6"/><circle cx="18" cy="5" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M7 11l9-5M7 13l9 5"/></svg>Share</button>
 </nav><div id="status" role="status"></div></section>
@@ -55,13 +55,13 @@ let back=false,start=null,lastSwipe=-1000;
 function flip(){
  back=!back;
  card.setAttribute('aria-pressed',String(back));
- card.setAttribute('aria-label',back?'Web design, development, launch films. hello@afterform.studio. Show front of card':'Afterform. Show back of card');
+ card.setAttribute('aria-label',back?'Web design, development, launch films. studiosafterform@gmail.com. Show front of card':'Afterform. Show back of card');
 }
 card.onclick=e=>{if(!e.detail||performance.now()-lastSwipe>450)flip()};
 card.onpointerdown=e=>{if(e.isPrimary){start=e.clientX;card.setPointerCapture(e.pointerId)}};
 card.onpointercancel=()=>start=null;
 card.onpointerup=e=>{if(start!==null&&Math.abs(e.clientX-start)>35){lastSwipe=performance.now();flip()}start=null};
-const vcf=['BEGIN:VCARD','VERSION:3.0','N:Afterform;;;;','FN:Afterform','ORG:Afterform','EMAIL;TYPE=WORK:hello@afterform.studio','END:VCARD',''].join('\r\n');
+const vcf=['BEGIN:VCARD','VERSION:3.0','N:Afterform;;;;','FN:Afterform','ORG:Afterform','EMAIL;TYPE=WORK:studiosafterform@gmail.com','END:VCARD',''].join('\r\n');
 document.querySelector('#save').href=URL.createObjectURL(new Blob([vcf],{type:'text/vcard;charset=utf-8'}));
 if(/^https?:$/.test(location.protocol))share.hidden=false;
 share.onclick=async()=>{

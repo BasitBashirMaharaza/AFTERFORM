@@ -17449,7 +17449,7 @@ function cM() {
       ] }),
       /* @__PURE__ */ A.jsxs("p", { className: "studio-reach", children: [
         "Reach our core team at ",
-        /* @__PURE__ */ A.jsx("a", { href: "mailto:hello@afterform.studio", children: "hello@afterform.studio" })
+        /* @__PURE__ */ A.jsx("a", { href: "mailto:studiosafterform@gmail.com", children: "studiosafterform@gmail.com" })
       ] })
     ] })
   ] });

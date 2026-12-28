@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)], on=(s,f)=>$(s).onclick=f;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const mail='hello@afterform.studio';
+const mail='studiosafterform@gmail.com';
 const projects=[
  [['Nothing Headphone (1)','00:38',1],['Google Fitbit Air','00:42',0],['AirTag','00:40',2],['Pharos Network','00:34',3],['Prosper 2027','00:40',4],['Axilmas','00:40',5]],
  [['Kashmir Handicrafts','kashmirhandicraft',0],['Prosper Atlas','prosper-atlas-echoplex',1],['Proxima','proxima-byecho',2]]

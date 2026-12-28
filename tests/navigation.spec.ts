@@ -364,7 +364,7 @@ test('card actions stay available at phone and desktop widths',async({page})=>{
     await page.setViewportSize({width,height:800})
     await page.addInitScript(()=>Object.defineProperty(navigator,'share',{configurable:true,value:async ({url}:{url:string})=>{document.body.dataset.shared=url}}))
     await page.goto('/card/')
-    await expect(page.locator('nav a').first()).toHaveAttribute('href','mailto:hello@afterform.studio')
+    await expect(page.locator('nav a').first()).toHaveAttribute('href','mailto:studiosafterform@gmail.com')
     await expect.poll(()=>page.locator('#rotor img').evaluateAll(imgs=>imgs.every(i=>(i as HTMLImageElement).naturalWidth===1400))).toBeTruthy()
     await page.locator('#card').click()
     await expect(page.locator('#card')).toHaveAttribute('aria-pressed','true')

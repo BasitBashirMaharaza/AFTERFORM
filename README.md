@@ -42,7 +42,7 @@ Playback is enabled in media.js. All included videos are H.264 MP4 with the meta
 
 The films load on demand. The main page does not download the full film files on initial load. Hero previews stay muted. Clicking the circular play button starts the narrated film without player controls. Tap or press Escape to exit.
 
-The current proposed contact address is hello@afterform.studio.
+The current proposed contact address is studiosafterform@gmail.com.
 
 ## Reference
 
