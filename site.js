@@ -87,6 +87,41 @@ $('#save').href=URL.createObjectURL(new Blob([vcard],{type:'text/vcard'}));
 
  const preload=[...plates,lock.firstChild].map(img=>img.decode().catch(()=>{}));
  let shown=-1,start,ready=false;
+ let folding=false;
+ function foldLandscape(duration){
+   const mark=lock.firstChild.getBoundingClientRect();
+   const frame=montage.getBoundingClientRect();
+   const w=frame.width,h=frame.height;
+   const cx=mark.left-frame.left+mark.width/2,cy=mark.top-frame.top+mark.height/2;
+   const unit=mark.width/48;
+   // The three adjacent tiles share a single photo. Match symbol.svg's viewBox.
+   const strips=[
+     [0,28,8,28,15.44,16,5.58,19],
+     [11,28,19,28,31.4,8,21.54,11],
+     [22,28,30,28,47.36,0,37.5,3]
+   ];
+   const path=parts=>'path("'+parts.map(coords=>'M'+coords.join(' ')+'Z').join(' ')+'")';
+   const startShape=strips.map((_,i)=>{
+     const a=i*w/3-1,b=(i+1)*w/3+1;
+     return [a,h,b,h,b,0,a,0];
+   });
+   const endShape=strips.map(points=>points.map((v,i)=>i%2?cy+(v-14)*unit:cx+(v-24)*unit));
+   const timing={duration,easing:'cubic-bezier(.52,.02,.18,1)',fill:'forwards'};
+   montage.animate([{clipPath:path(startShape)},{clipPath:path(endShape)}],timing);
+   // Once the strips separate, keep the darkest parts legible against the curtain.
+   const light=document.documentElement.dataset.theme==='light';
+   montage.animate([
+     {filter:getComputedStyle(montage).filter,offset:0},
+     {filter:getComputedStyle(montage).filter,offset:.24},
+     {filter:light?'grayscale(1) contrast(.82) brightness(.81)':'grayscale(1) contrast(.69) brightness(1.59)'}
+   ],timing);
+   const image=plates[cuts[shown][1]];
+   const scale=Math.max(53*unit/w,37*unit/h);
+   image.animate([
+     {transform:getComputedStyle(image).transform},
+     {transform:'translate('+(cx-w/2-2*unit)+'px,'+(cy-h/2+4*unit)+'px) scale('+scale+')'}
+   ],timing);
+ }
  function prepareLanding(){
    ready=true;
    // Retire the montage and nine coded slices during the final logo hold.
@@ -108,6 +143,7 @@ $('#save').href=URL.createObjectURL(new Blob([vcard],{type:'text/vcard'}));
  };
  if(dock!==true){release();return}
  if(!ready)prepareLanding();
+ lock.firstChild.style.opacity=1;
  lock.style.opacity=1;
  const brand=document.querySelector('header .brand');
  const bendWidth=space.getBoundingClientRect().width*.24;
@@ -152,13 +188,18 @@ $('#save').href=URL.createObjectURL(new Blob([vcard],{type:'text/vcard'}));
    frame=requestAnimationFrame(tick);
    return;
  }
- // Keep a single exposure through the final push. Never reset its transform.
- const blend=Math.min(1,Math.max(0,(t-2110)/550));
+ // Shrink the last live plate once, then dissolve the aligned strips to solid ink.
+ if(t>=2020 && !folding && shown>=0){
+   folding=true;
+   foldLandscape(Math.max(1,2580-t));
+ }
+ const blend=Math.min(1,Math.max(0,(t-2740)/215));
  const fade=blend*blend*(3-2*blend);
  montage.style.opacity=1-fade;
- lock.style.opacity=Math.min(1,Math.max(0,(fade-.24)/.76));
+ lock.style.opacity=Math.min(1,Math.max(0,(t-2440)/210));
+ lock.firstChild.style.opacity=fade;
  const next=cuts.findLastIndex(([at,i])=>at<=t&&plates[i].naturalWidth);
- if(next>shown && t<2110){
+ if(next>shown && !folding && t<2020){
    if(shown!==-1)plates[cuts[shown][1]].classList.remove('exposed');
    shown=next;
    plates[cuts[next][1]].classList.add('exposed');
@@ -276,17 +317,14 @@ function pendingFilm(title){show('<div class="brief"><div class="seal"><img src=
        float lift=mix(.036,.09,smoothstep(.45,1.8,res.x/res.y));
        float crest=rise*1.10+grow*(.14+lift*arc);
        float d=crest-uv.y;
-       float band=smoothstep(0.,.18,d);
-       vec3 mist=mix(vec3(.22,.27,.32),vec3(.64,.69,.74),day);
-       vec3 glint=mix(vec3(.89,.94,.99),vec3(.11,.15,.19),day);
-       vec3 c=mix(mist,glint,smoothstep(.04,.38,band));
-       c=mix(c,surface,smoothstep(.38,.82,band));
-       float rim=1.-smoothstep(.001,.005,abs(d-.071));
-       c=mix(c,glint,rim);
-       c=mix(surface,c,.45+.55*rim);
-       float grain=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);
-       c+=(grain-.5)*.035*(1.-smoothstep(.77,1.,band));
-       gl_FragColor=vec4(c,max(rim,smoothstep(.0,.4,band)));
+       // Keep every mountain pixel outside the edge untouched.
+       float edge=(d-.071)*res.y;
+       if(edge <= -1.){gl_FragColor=vec4(0.);return;}
+       float rim=1.-smoothstep(.75,2.25,abs(edge));
+       float glow=.32*exp(-max(edge,0.)/8.);
+       vec3 silver=vec3(mix(.96,.11,day));
+       vec3 c=mix(surface,silver,max(rim,glow));
+       gl_FragColor=vec4(c,smoothstep(-1.,.5,edge));
      }`);
    gl.linkProgram(program);
    if(!gl.getProgramParameter(program,gl.LINK_STATUS)){gl.deleteProgram(program);return null}

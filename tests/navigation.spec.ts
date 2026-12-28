@@ -404,3 +404,22 @@ test('mountains give way to the tagline and the slim header follows scroll direc
   await scroll(0)
   await expect(page.locator('#horizon')).toBeHidden()
 })
+
+test('final landscape becomes the three logo strips in one exposure',async({page})=>{
+  await page.addInitScript(()=>{
+    const plates:string[]=[]
+    new MutationObserver(()=>{
+      const img=document.querySelector<HTMLImageElement>('.montage .exposed')
+      if(img && plates.at(-1)!==img.src)plates.push(img.src)
+      const montage=document.querySelector<HTMLElement>('.montage')
+      if(!montage || !img || !img.src.endsWith('/cut7.jpg'))return
+      if(montage.getAnimations().some(a=>a.effect instanceof KeyframeEffect &&
+        a.effect.getKeyframes().some(f=>String(f.clipPath).split('M').length===4))){
+        document.documentElement.dataset.lastPlate=String(plates.filter(src=>src===img.src).length)
+      }
+    }).observe(document,{attributes:true,subtree:true,attributeFilter:['class','style']})
+  })
+  await page.goto('/')
+  await expect(page.locator('html')).toHaveAttribute('data-last-plate','1',{timeout:7000})
+  await expect(page.locator('#welcome')).toHaveCount(0)
+})
