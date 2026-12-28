@@ -17366,7 +17366,7 @@ function h3() {
   return /* @__PURE__ */ C.jsxs("div", { className: "studio-detail", children: [
     /* @__PURE__ */ C.jsx("img", { src: "ridge.jpg", alt: "Mountain landscape behind the Afterform identity" }),
     /* @__PURE__ */ C.jsxs("div", { className: "studio-people", children: [
-      /* @__PURE__ */ C.jsx("h2", { children: "Lead designers" }),
+      /* @__PURE__ */ C.jsx("h2", { children: "Lead Designers" }),
       /* @__PURE__ */ C.jsxs("a", { href: "https://portfolio-isharik.vercel.app/", target: "_blank", rel: "noopener noreferrer", children: [
         /* @__PURE__ */ C.jsx("span", { children: "Sharik Hussain" }),
         /* @__PURE__ */ C.jsxs("span", { children: [
@@ -17380,6 +17380,10 @@ function h3() {
           "Portfolio ",
           /* @__PURE__ */ C.jsx(de, { name: "diagonal" })
         ] })
+      ] }),
+      /* @__PURE__ */ C.jsxs("p", { className: "studio-reach", children: [
+        "Reach our core team at ",
+        /* @__PURE__ */ C.jsx("a", { href: "mailto:hello@afterform.studio", children: "hello@afterform.studio" })
       ] })
     ] })
   ] });

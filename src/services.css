@@ -148,7 +148,7 @@ html{scroll-behavior:auto}
 .development-feature>img.development-loop{aspect-ratio:4/3;object-fit:contain;background:#0a0c0f;border:1px solid #ffffff1a}
 .art-studies img,.interaction-poster{filter:grayscale(1)}
 .art-studies figure{background:#18191b}
-.studio-people h2{font:11px/1.4 Plex,monospace;text-transform:uppercase;letter-spacing:.2em}
+.studio-people h2{font-family:inherit;font-size:clamp(28px,3.6vw,48px);line-height:1.15;font-weight:500;text-transform:none;letter-spacing:-.035em}
 .studio-people>a{font:400 clamp(17px,2.4vw,30px)/1.4 Plex,monospace;letter-spacing:.04em;text-transform:uppercase;min-height:90px}
 .studio-people>a>span:first-child{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:8px;text-decoration-color:#ffffff50}
 .studio-people>a>span:last-child{font-size:10px;letter-spacing:.11em}
@@ -174,3 +174,7 @@ html{scroll-behavior:auto}
 #signature .cad>img{width:min(88%,1300px);left:50%;translate:-50% -50%;top:34%}
 #signature .cad>div{inset-inline:clamp(16px,3vw,56px)}
 @media(max-width:640px){#signature .cad{height:210px}#signature .cad>img{width:94%}}
+
+.studio-reach{margin:0;padding-top:24px;border-top:1px solid var(--linework);font:clamp(13px,1.2vw,16px)/1.8 Plex,monospace}
+.studio-reach a{display:inline-block;color:inherit;text-decoration:underline;text-underline-offset:.28em;text-decoration-thickness:1px;transition:opacity .18s ease}
+.studio-reach a:hover{opacity:.75}
