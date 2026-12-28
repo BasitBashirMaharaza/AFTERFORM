@@ -423,3 +423,22 @@ h1{position:relative;container-type:inline-size}
 .leads{display:grid;grid-template-columns:repeat(2,max-content);align-items:center;gap:13px clamp(16px,4vw,26px);text-align:center}
 .leads small,.leads a[href^="mailto:"]{grid-column:1/-1;justify-self:center;width:auto}
 .leads small:last-of-type{margin-top:17px}
+
+/* Studio credits */
+#homepage #studio{padding-bottom:clamp(20px,3vw,44px)}
+#studio .leads{position:relative;isolation:isolate;margin:clamp(24px,3vw,48px) auto 0;padding:26px 0;border-block:1px solid var(--linework);gap:11px clamp(14px,3vw,52px)}
+#studio .leads:before,#studio .leads:after{content:"";position:absolute;inset:22% auto 22% 0;width:max(0px,calc(50% - 195px));background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 7px);mask-image:linear-gradient(90deg,transparent,#000 55%,transparent);opacity:.24;transform:scaleY(.22);transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .4s}
+#studio .leads:after{right:0;left:auto}
+#studio .leads:has(a:is(:hover,:focus-visible)):before,#studio .leads:has(a:is(:hover,:focus-visible)):after{transform:scaleY(.6);opacity:.42}
+#studio .leads small{font:10px/1.4 Plex,monospace;letter-spacing:.19em;color:var(--muted)}
+#studio .leads small:last-of-type{margin-top:12px}
+#studio .leads a{font:500 clamp(12px,1.23vw,20px)/1.35 Space,sans-serif;letter-spacing:.095em;text-decoration:none;padding:3px 0 6px;color:var(--ink);transition:translate .25s}
+#studio .leads a[href^="mailto:"]{font:12px/1.4 Plex,monospace;letter-spacing:.1em}
+#studio .leads a:after{display:block;bottom:0;background:currentColor;scale:1;opacity:.44}
+#studio .leads a:is(:hover,:focus-visible):after{opacity:1;animation:teamLine .48s ease-out}
+@keyframes teamLine{from{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){#studio .leads *:after,#studio .leads:before,#studio .leads:after{transition:none;animation:none!important}}
+
+#homepage #contact.contact-studio{padding-top:0}
+#homepage #studio{padding-bottom:0}
+#studio .leads{border-bottom:0;padding-block:clamp(22px,2.5vw,42px)}

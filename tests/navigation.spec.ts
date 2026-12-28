@@ -312,10 +312,31 @@ test('light mode keeps Next film readable across film changes', async ({page})=>
   await page.goto('/#launch-films')
   await page.locator('.film-project').first().click()
   const next=page.locator('#next')
-  for(const src of ['film1.mp4','film0.mp4','film2.mp4','film3.mp4']){
+  for(const src of ['film1.mp4','film0.mp4','film2.mp4','film3.mp4','film4.mp4','film5.mp4']){
     await expect(page.locator('#popup video')).toHaveAttribute('src',src)
     await next.hover()
     await expect(next).toHaveCSS('color',await page.locator('#popup').evaluate(el=>getComputedStyle(el).color))
     await next.click()
+  }
+})
+
+test('project viewers expose all work and keep the mobile heading clear', async ({page})=>{
+  await page.setViewportSize({width:320,height:760})
+  await page.emulateMedia({reducedMotion:'reduce'})
+  for(const [route,count] of [['launch-films',6],['web-design',5]] as const){
+    await page.goto('/#'+route)
+    const list=page.locator('.lx-list button')
+    await expect(list).toHaveCount(count)
+    const back=await page.locator('.lx-top a').boundingBox()
+    const title=await page.locator('.lx-top h1').boundingBox()
+    expect(back!.x+back!.width).toBeLessThan(title!.x)
+    for(let i=0;i<count;i++){
+      await list.nth(i).click()
+      await expect(page.locator('.lx h2')).toHaveAccessibleName(await list.nth(i).textContent() || '')
+      await expect.poll(()=>page.locator('.lx-layer.current img').evaluate((el: HTMLImageElement)=>el.naturalWidth)).toBeGreaterThan(0)
+      if(route==='web-design' && i<2)await expect(page.locator('.lx-go')).toHaveAttribute('href',['https://pulse-os-one.vercel.app/','https://bagley-ebon.vercel.app/'][i])
+    }
+    await page.getByRole('button',{name:'Next project'}).click()
+    await expect(list.first()).toHaveAttribute('aria-pressed','true')
   }
 })

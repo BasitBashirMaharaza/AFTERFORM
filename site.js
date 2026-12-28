@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)], 
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mail='hello@afterform.studio';
 const projects=[
- [['Nothing Headphone (1)','00:38',1],['Google Fitbit Air','00:42',0],['AirTag','00:40',2],['Pharos Network','00:34',3]],
+ [['Nothing Headphone (1)','00:38',1],['Google Fitbit Air','00:42',0],['AirTag','00:40',2],['Pharos Network','00:34',3],['Prosper 2027','00:40',4],['Axilmas','00:40',5]],
  [['Kashmir Handicrafts','kashmirhandicraft',0],['Prosper Atlas','prosper-atlas-echoplex',1],['Proxima','proxima-byecho',2]]
 ];
 function play(i){
@@ -10,7 +10,7 @@ function play(i){
  const item=projects[0][i];
  const title=item[0];
  show('<video controls autoplay playsinline src="'+('film'+item[2])+'.mp4"></video><div class="controls"><span>'+title+'</span><button id="next">Next film <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#right"/></svg></button></div>',title);
- on('#next',()=>play((i+1)%4));
+ on('#next',()=>play((i+1)%projects[0].length));
 }
 const obs=new IntersectionObserver(rows=>rows.forEach(r=>{if(r.isIntersecting){r.target.classList.add('in');obs.unobserve(r.target)}}),{rootMargin:'50px'});
 all('.line').forEach(e=>{e.classList.add('reveal');obs.observe(e)});

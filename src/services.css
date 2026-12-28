@@ -178,3 +178,69 @@ html{scroll-behavior:auto}
 .studio-reach{margin:0;padding-top:24px;border-top:1px solid var(--linework);font:clamp(13px,1.2vw,16px)/1.8 Plex,monospace}
 .studio-reach a{display:inline-block;color:inherit;text-decoration:underline;text-underline-offset:.28em;text-decoration-thickness:1px;transition:opacity .18s ease}
 .studio-reach a:hover{opacity:.75}
+
+/* Project viewer */
+.detail-page:has(.lx){padding:0}
+.detail-page:has(.lx) .detail-close{margin:0 5vw;padding:32px 0}
+.lx{isolation:isolate;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;min-height:max(640px,100svh);padding:105px 5vw 5svh;background:var(--surface);color:var(--ink);touch-action:pan-y pinch-zoom}
+.lx-film{background:#08090b;color:#fff}
+.lx-art,.lx-layer,.lx-layer img,.lx-layer video,.lx-film:after{position:absolute;inset:0;width:100%;height:100%}
+.lx-art{z-index:-2}
+.lx-film:after{content:"";z-index:-1;background:linear-gradient(180deg,#000b,transparent 42%,#000c 99%),linear-gradient(90deg,#0008,transparent 85%)}
+.lx-layer{opacity:0;transition:opacity .85s;pointer-events:none}
+.lx-layer.current{opacity:1;z-index:1;transition:none}
+.lx-film .current{animation:lens .94s cubic-bezier(.16,.75,.21,1) both}
+.lx-film img,.lx-film video{object-fit:cover;filter:saturate(.6)}
+.lx-web .lx-art{inset:19% 4% 21% auto;width:55%;height:auto;perspective:1400px;display:grid;place-items:center}
+.lx-web .lx-layer{inset:auto;width:100%;height:100%;transform:translateX(-10%) rotateY(-11deg) scale(.89);transition:transform .66s,opacity .5s}
+.lx-web .lx-layer.current{transform:none;animation:folio .95s cubic-bezier(.19,.78,.18,1) both}
+.lx-web img{object-fit:contain;filter:drop-shadow(0 20px 22px #0003)}
+.lx-top,.lx-bottom,.lx-buttons,.lx-go,.lx-top a{display:flex;align-items:center;gap:14px}
+.lx-top,.lx-bottom{justify-content:space-between}
+.lx .lx-top,.lx .lx-top h1,.lx small,.lx .lx-go,.lx-list button{font:11px/1.4 Plex,monospace;text-transform:uppercase;letter-spacing:.1em;color:inherit}
+.lx .lx-top h1{position:absolute;left:50%;transform:translateX(-50%);margin:0;outline:none}
+.lx-top a{min-height:42px;gap:8px}
+.lx-copy{padding:6svh 0;align-self:flex-start}
+.lx .lx-copy h2{font:400 clamp(42px,6.3vw,118px)/1 Space,sans-serif;letter-spacing:-.061em;margin:16px 0 30px;max-width:86vw;text-wrap:balance}
+.lx-web .lx-copy h2{max-width:34vw;font-size:clamp(35px,4.55vw,92px)}
+.lx h2 span{display:inline-block;animation:lxRise .55s cubic-bezier(.16,.8,.22,1) both}
+.lx-web h2 span{animation-name:lxFocus}
+.lx .lx-go{width:max-content;min-height:46px;padding:0 22px;border:1px solid currentColor;border-radius:40px;transition:background .25s,color .25s}
+.lx .lx-go:hover,.lx .lx-go:focus-visible{background:var(--ink);color:var(--surface)}
+.lx-film .lx-go:is(:hover,:focus-visible){background:white;color:black}
+.lx-list{display:flex;gap:1.4vw;flex:1;min-width:0}
+.lx-list button{flex:1;min-width:0;display:grid;align-content:end;gap:14px;min-height:50px;text-align:left;opacity:.68;transition:opacity .25s}
+.lx-list button[aria-pressed=true],.lx-list button:hover,.lx-list button:focus-visible{opacity:1}
+.lx-list span{transition:translate .3s;letter-spacing:.035em;overflow-wrap:anywhere}
+.lx-list button:hover span{translate:0 -4px}
+.lx-list i{display:block;position:relative;height:2px;background:color-mix(in srgb,currentColor 32%,transparent)}
+.lx-list b{display:block;height:100%;background:currentColor;transform-origin:left;animation:lxFill 6s linear both}
+.lx-stopped b,.lx:has(.lx-go:is(:hover,:focus-visible)) b,.lx-list:has(:focus-visible) b{animation-play-state:paused}
+.lx-buttons{gap:4px;margin-left:2vw}
+.lx-buttons button{width:42px;height:42px;border-radius:100%;border:1px solid color-mix(in srgb,currentColor 35%,transparent);transition:border-color .2s}
+.lx-buttons button:hover{border-color:currentColor}
+@keyframes lens{from{clip-path:circle(0 at 55% 48%);transform:scale(1.23);filter:blur(13px)}to{clip-path:circle(85% at 55% 48%);transform:scale(1);filter:blur(0)}}
+@keyframes folio{from{opacity:0;transform:translateX(19%) rotateY(33deg) scale(.83);clip-path:inset(0 80% 0 0)}to{opacity:1;transform:none;clip-path:inset(-12%)}}
+@keyframes lxRise{from{opacity:0;transform:translateY(.43em) rotateX(-60deg)}}
+@keyframes lxFocus{from{opacity:0;filter:blur(8px);transform:translateX(.28em)}}
+@keyframes lxFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(max-width:850px){
+.lx{padding:80px 5vw 24px;min-height:max(680px,100svh)}
+.lx .lx-top h1{font-size:10px}
+.lx .lx-top{font-size:9px;letter-spacing:0}
+.lx-copy{padding:24px 0}
+.lx-web .lx-art{position:relative;inset:auto;width:100%;height:31svh;max-height:330px;order:1}
+.lx-copy{order:2}.lx-bottom{order:3;flex-direction:column;gap:12px}
+.lx .lx-copy h2{max-width:90vw;font-size:clamp(30px,8.1vw,54px);margin:10px 0 18px}
+.lx-list{display:grid;width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 13px}
+.lx-list button{font-size:9px;gap:6px;min-height:45px;padding-bottom:5px}
+.lx-buttons{margin:0;gap:13px}
+}
+@media(prefers-reduced-motion:reduce){.lx *{animation:none!important;transition:none!important}}
+
+.lx .lx-top h1{container-type:normal;width:max-content;white-space:nowrap;text-align:center}
+.lx-film .lx-copy,.lx-film .lx-list{text-shadow:0 2px 12px #000a}
+.lx-film .lx-list button{text-shadow:inherit}
+.lx-film .lx-go{background:#0005}
+.lx .lx-copy h2 .lx-word{display:inline-block;animation:none;white-space:nowrap}
+@media(max-width:460px){.lx .lx-top h1{left:55%}.lx-top a{gap:3px}.lx .lx-top{font-size:8px}}

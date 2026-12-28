@@ -29,8 +29,12 @@ const films = [
   { title: 'Google Fitbit Air', duration: '00:42', id: 0 },
   { title: 'AirTag', duration: '00:40', id: 2 },
   { title: 'Pharos Network', duration: '00:34', id: 3 },
+  { title: 'Prosper 2027', duration: '00:40', id: 4 },
+  { title: 'Axilmas', duration: '00:40', id: 5 },
 ];
 const websites = [
+  { name: "Pulse OS", kind: "Business software", image: "project3.jpg", url: "https://pulse-os-one.vercel.app/" },
+  { name: "Bagley", kind: "Open source", image: "project4.jpg", url: "https://bagley-ebon.vercel.app/" },
   { name: 'Kashmir Handicrafts', kind: 'Commerce', image: 'project0.jpg', url: 'https://kashmirhandicraft.vercel.app/' },
   { name: 'Prosper Atlas', kind: 'Ecosystem', image: 'project1.jpg', url: 'https://prosper-atlas-echoplex.vercel.app/' },
   { name: 'Proxima', kind: 'Marketplace', image: 'project2.jpg', url: 'https://proxima-byecho.vercel.app/' },
@@ -58,35 +62,80 @@ function DetailHeader({ page }: { page: PageKey }) {
     <div className="detail-heading"><span className="detail-kicker">{content.eyebrow}</span><h1 tabIndex={-1}>{content.title}</h1><p>{content.description}</p></div>
   </div>;
 }
-function ProjectLink({ project }: { project: typeof websites[number] }) {
-  return <a className="website-project" href={project.url} target="_blank" rel="noopener noreferrer">
-    <div className="project-heading"><h2>{project.name}</h2><span>{project.kind} <Icon name="diagonal" /></span></div>
-    <div className="project-image"><img src={project.image} alt={`${project.name} website preview`} loading="lazy" /></div>
-    <span className="project-visit">Visit website <Icon name="diagonal" /></span>
-  </a>;
-}
-function FilmCard({film,index}:{film:typeof films[number];index:number}) {
- const video=useRef<HTMLVideoElement>(null);
- const [active,setActive]=useState(false),[playing,setPlaying]=useState(false);
- useEffect(()=>{
-   const media=video.current;
-   if(!media)return;
-   let cancelled=false;
-   const stop=()=>{media.pause();setPlaying(false)};
-   const update=()=>{
-     if(!active||document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches){stop();return}
-     if(!media.hasAttribute('src'))media.src='preview'+film.id+'.mp4';
-     media.play().then(()=>{if(!cancelled)setPlaying(true)}).catch(stop)
-   };
-   update();document.addEventListener('visibilitychange',update);
-   return ()=>{cancelled=true;media.pause();document.removeEventListener('visibilitychange',update)}
- },[active,film.id]);
- return <button type="button" className="film-project" onPointerEnter={e=>{if(e.pointerType==='mouse')setActive(true)}} onPointerLeave={()=>setActive(false)} onFocus={()=>setActive(true)} onBlur={()=>setActive(false)} onClick={()=>{setActive(false);video.current?.pause();window.afterformPlayFilm(index)}} aria-label={'Play '+film.title}>
- <span className="film-still"><img src={'post'+film.id+'.jpg'} alt="" loading="lazy"/><video ref={video} className={active&&playing?'preview-visible':''} muted loop playsInline preload="none" aria-hidden="true"/><span className="film-play" aria-hidden="true"><Icon name="play"/></span></span>
- <span className="film-label"><span>{film.title}</span><small>{film.duration}</small></span></button>
-}
-function FilmPage() {
- return <div className="film-projects">{films.map((film,i)=><FilmCard key={film.id} film={film} index={i}/>)}</div>
+function Showcase({ cinema }: { cinema: boolean }) {
+  const slides = cinema
+    ? films.map(f => ({name:f.title, meta:f.duration, image:'post'+f.id+'.jpg', clip:'preview'+f.id+'.mp4', url:''}))
+    : websites.map(w => ({name:w.name, meta:w.kind, image:w.image, clip:'', url:w.url}));
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [visible, setVisible] = useState(true);
+  const [modal, setModal] = useState(false);
+  const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const root = useRef<HTMLElement>(null);
+  const media = useRef<HTMLVideoElement>(null);
+  const start = useRef(0);
+  const active = slides[index];
+  const number = (n:number) => String(n).padStart(2,'0');
+  const cycle = (n:number) => setIndex(i => (i+n+slides.length)%slides.length);
+  const stopped = paused || modal || !visible;
+  useEffect(() => {
+    const mq = matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setReduced(mq.matches);
+    const dialog = document.querySelector('#popup')!;
+    const watch = new MutationObserver(() => setModal(dialog.hasAttribute('open')));
+    watch.observe(dialog,{attributes:true,attributeFilter:['open']});
+    const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting),{threshold:.15});
+    io.observe(root.current!);
+    mq.addEventListener('change',sync);
+    return () => { io.disconnect(); watch.disconnect(); mq.removeEventListener('change',sync); };
+  },[]);
+  useEffect(() => {
+    const video = media.current;
+    if (!video) return;
+    if (stopped || reduced) video.pause();
+    else video.play().catch(()=>{});
+    return () => video.pause();
+  }, [index,stopped,reduced]);
+  const action = cinema
+    ? <button className="lx-go film-project" aria-label={'Play '+active.name} onClick={()=>window.afterformPlayFilm(index)}>▶　Play film</button>
+    : <a className="lx-go" href={active.url} target="_blank" rel="noopener noreferrer">Visit website <Icon name="diagonal"/></a>;
+  return <section ref={root} aria-label={cinema?'Film selection':'Website selection'}
+    className={'lx '+(cinema?'lx-film':'lx-web')+(stopped?' lx-stopped':'')}
+    onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();cycle(e.key==='ArrowLeft'?-1:1)}}}
+    onTouchStart={e=>{start.current=e.touches[0].clientX}}
+    onTouchEnd={e=>{const dx=start.current-e.changedTouches[0].clientX;if(Math.abs(dx)>60)cycle(Math.sign(dx))}}>
+    <div className="lx-art" aria-hidden="true">
+      {slides.map((s,i)=><div key={s.name} className={'lx-layer'+(i===index?' current':'')}>
+        <img src={s.image} alt=""/>
+        {i===index && cinema && !reduced && <video ref={media} src={s.clip} poster={s.image} muted playsInline loop/>}
+      </div>)}
+    </div>
+    <div className="lx-top">
+      <a href="#studio"><Icon name="left"/> All disciplines</a>
+      <h1 tabIndex={-1}>{cinema?'Launch films':'Web design'}</h1>
+      <span>{number(index+1)}　/　{number(slides.length)}</span>
+    </div>
+    <div className="lx-copy">
+      <div key={index} className="lx-type">
+        <small>{cinema?'Launch film　 /　':'Web design　 /　'}{active.meta}</small>
+        <h2 aria-label={active.name}>{active.name.split(" ").map((word,j)=><span className="lx-word" key={j} aria-hidden="true">{j>0 && "\u00a0"}{Array.from(word).map((letter,i)=><span key={i} style={{animationDelay:(j*5+i)*22+"ms"}}>{letter}</span>)}</span>)}</h2>
+      </div>
+      {action}
+    </div>
+    <div className="lx-bottom">
+      <div className="lx-list" role="group" aria-label="Choose project">
+        {slides.map((s,i)=><button key={s.name} aria-pressed={index===i} onClick={()=>setIndex(i)}>
+          <span>{s.name}</span>
+          <i>{i===index && <b onAnimationEnd={()=>cycle(1)}/>}</i>
+        </button>)}
+      </div>
+      <div className="lx-buttons">
+        <button aria-label="Previous project" onClick={()=>cycle(-1)}>←</button>
+        {!reduced && <button aria-label={paused?'Resume slideshow':'Pause slideshow'} onClick={()=>setPaused(!paused)}>{paused?'▶':'Ⅱ'}</button>}
+        <button aria-label="Next project" onClick={()=>cycle(1)}>→</button>
+      </div>
+    </div>
+  </section>
 }
 function DevelopmentPage() {
   return <>
@@ -134,8 +183,8 @@ function StudioPage() {
 }
 function DetailPage({ page }: { page: PageKey }) {
   return <article className={`detail-page ${page === 'motion' ? 'motion-page' : ''}`} aria-label={pages[page].title}>
-    {page !== 'motion' && <DetailHeader page={page} />}
-    <div className="detail-body">{page === 'launch-films' ? <FilmPage /> : page === 'web-design' ? <div className="website-projects">{websites.map(project => <ProjectLink key={project.name} project={project} />)}</div> : page === 'development' ? <DevelopmentPage /> : page === 'motion' ? <MotionPage /> : page === 'art-direction' ? <ArtPage /> : page === 'interaction' ? <InteractionPage /> : <StudioPage />}</div>
+    {page !== 'motion' && page !== 'launch-films' && page !== 'web-design' && <DetailHeader page={page} />}
+    <div className="detail-body">{page === 'launch-films' || page === 'web-design' ? <Showcase key={page} cinema={page==='launch-films'} /> : page === 'development' ? <DevelopmentPage /> : page === 'motion' ? <MotionPage /> : page === 'art-direction' ? <ArtPage /> : page === 'interaction' ? <InteractionPage /> : <StudioPage />}</div>
     <div className="detail-close"><a href="#studio"><Icon name="left" />Explore all disciplines</a><button className="pill" onClick={enquiry}>Let’s talk <Icon name="diagonal" /></button></div>
   </article>;
 }
