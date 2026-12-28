@@ -9,4 +9,5 @@
   <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   <symbol id="play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z" fill="currentColor" stroke="none"/></symbol>
   <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="instagram" viewBox="0 0 24 24"><rect x="2.1" y="2.1" width="19.8" height="19.8" rx="5.7"/><circle cx="12" cy="12" r="4.7"/><circle cx="17.95" cy="6.1" r="1.25" fill="currentColor" stroke="none"/></symbol>
 </svg>

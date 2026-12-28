@@ -259,3 +259,17 @@ header .pill,.actions .pill,.choices button,.filmIndex button,.base button,heade
 #welcome .montage img.exposed{visibility:visible;animation:exposure 1.12s cubic-bezier(.2,.55,.4,1) both}
 #welcome .montage:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse,transparent 40%,color-mix(in srgb,var(--surface) 36%,transparent))}
 @keyframes exposure{from{transform:scale(1.065)}to{transform:scale(1)}}
+
+/* Shared Instagram link for Contact and Connect. */
+.studio-instagram{display:inline-flex;align-items:center;gap:8px;color:inherit;white-space:nowrap}
+.studio-instagram .ig-mark{display:block;flex:none}
+#signature .fields .studio-instagram .ig-mark{width:16px;height:16px}
+.contact-bottom .studio-instagram{min-height:44px;font:16px Space,sans-serif;gap:10px}
+.studio-instagram:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:5px}
+@media(prefers-reduced-motion:no-preference){
+ .ig-mark{transition:transform .23s cubic-bezier(.2,.75,.25,1)}
+ .studio-instagram:is(:hover,:focus-visible) .ig-mark{transform:rotate(-7deg) scale(1.09)}
+ .studio-instagram:active .ig-mark{transform:scale(.93)}
+}
+@media(max-width:1050px){.contact-bottom{flex-wrap:wrap;row-gap:6px}}
+#signature .fields .studio-instagram:is(:hover,:focus-visible){color:var(--ink)}
