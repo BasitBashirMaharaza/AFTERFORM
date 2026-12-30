@@ -273,3 +273,29 @@ header .pill,.actions .pill,.choices button,.filmIndex button,.base button,heade
 }
 @media(max-width:1050px){.contact-bottom{flex-wrap:wrap;row-gap:6px}}
 #signature .fields .studio-instagram:is(:hover,:focus-visible){color:var(--ink)}
+
+/* Shared studio contact sheet */
+dialog.studio-contact{
+ width:min(92vw,550px);margin:auto;max-height:90dvh;overscroll-behavior:contain;
+ color:var(--ink);background:radial-gradient(ellipse at top right,var(--panel),var(--surface) 76%);
+ border:1px solid var(--linework);box-shadow:0 32px 120px #0006;
+}
+.studio-contact .contact-sheet{position:relative;isolation:isolate;padding:clamp(20px,5vw,42px)}
+.contact-sheet:before{content:"";position:absolute;inset:0;background:url(symbol.svg) 125% 7%/58% auto no-repeat;opacity:.055;z-index:-1;pointer-events:none}
+.studio-contact .contact-seal{display:flex;align-items:center;gap:9px}
+.contact-seal img{width:34px;filter:invert(var(--tonal))}
+.contact-seal img+img{width:121px}
+.studio-contact .contact-dismiss{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:44px;height:44px}
+.contact-dismiss svg{width:20px;height:20px;transition:transform .25s var(--ease)}
+.contact-dismiss:hover svg{transform:rotate(90deg)}
+.studio-contact h2{font-size:clamp(40px,8vw,64px);line-height:1.06;letter-spacing:-.06em;font-weight:400;margin:clamp(38px,6vw,60px) 0 28px}
+.studio-contact .contact-option{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--linework);padding:20px 0}
+.studio-contact .contact-option:last-child{padding-bottom:4px}
+.studio-contact :is(a,button){color:inherit;text-decoration:none}
+.studio-contact :is(small,.contact-copy){font:11px/1.4 Plex,monospace;text-transform:uppercase;letter-spacing:.09em}
+.studio-contact small{display:block;color:var(--muted);margin-bottom:6px}
+.studio-contact span{font-size:clamp(17px,4.4vw,23px);letter-spacing:-.035em;display:inline-block;transition:transform .24s var(--ease);overflow-wrap:anywhere;user-select:text}
+.studio-contact .contact-copy{border:1px solid var(--linework);padding:0 13px;min-width:110px;height:44px;transition:background-color .2s,color .2s}
+.studio-contact a:hover span{transform:translateX(4px)}
+.studio-contact .contact-copy:is(:hover,:focus-visible,:active){background:var(--ink);color:var(--surface)}
+.studio-contact :focus-visible{outline:1px solid var(--ink);outline-offset:3px}

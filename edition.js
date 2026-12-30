@@ -26,6 +26,50 @@
    }
  });
  const footer=document.getElementById('signature'),tools=document.querySelector('.matrix'),base=tools?'../':'';
+ // Shared by the footer, the Contact section and dynamically mounted Studio links.
+ const address='studiosafterform@gmail.com';
+ const contact=document.createElement('dialog');
+ contact.className='studio-contact';
+ contact.setAttribute('aria-labelledby','studio-contact-title');
+ contact.innerHTML=`<div class="contact-sheet">
+   <div class="contact-seal"><img src="${base}symbol.svg" alt=""><img src="${base}type.svg" alt="Afterform"></div>
+   <button class="contact-dismiss" aria-label="Close contact options" autofocus><svg class="ui-icon" aria-hidden="true"><use href="${base}icons.svg#close"/></svg></button>
+   <h2 id="studio-contact-title">Get in touch.</h2>
+   <div class="contact-option">
+     <a href="mailto:${address}"><small>Email us at</small><span>${address}</span></a>
+     <button class="contact-copy" aria-live="polite">Copy email</button>
+   </div>
+   <a class="contact-option" href="https://ig.me/m/studiosafterform" target="_blank" rel="noopener noreferrer">
+     <div><small>DM us on Instagram</small><span>@studiosafterform</span></div>
+     <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9"><use href="${base}icons.svg#instagram"/></svg>
+   </a>
+ </div>`;
+ document.body.append(contact);
+ const copy=contact.querySelector('.contact-copy');
+ let resetCopy;
+ copy.onclick=async()=>{
+   try{
+     await navigator.clipboard.writeText(address);
+     copy.textContent='Copied';
+   }catch{
+     const range=document.createRange();
+     range.selectNodeContents(contact.querySelector('a span'));
+     window.getSelection().removeAllRanges();
+     window.getSelection().addRange(range);
+     copy.textContent='Selected';
+   }
+   clearTimeout(resetCopy);
+   resetCopy=setTimeout(()=>copy.textContent='Copy email',2000);
+ };
+ contact.querySelector('.contact-dismiss').onclick=()=>contact.close();
+ contact.onclick=e=>{if(e.target===contact)contact.close()};
+ document.addEventListener('click',e=>{
+   const link=e.target.closest('a[href="mailto:'+address+'"]');
+   if(!link || link.closest('dialog') || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey)return;
+   e.preventDefault();
+   copy.textContent='Copy email';
+   contact.showModal();
+ });
  footer.innerHTML=`<div class="hatch"></div>
 <div class="fields">
 <div><h2>Navigation</h2><a href="${base}#openingShot">Home</a><a href="${base}#studio">Studio</a><a href="${base}tools/">Tools</a><a href="${base}#contact">Contact</a></div>
